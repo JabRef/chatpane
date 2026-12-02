@@ -97,7 +97,7 @@ Text in both is drawn by `RichTextArea` from style names: write rules for the na
 | `.message-actions`, `.message-action` | the box of action buttons next to a bubble or at the right of a transcript line, and each button | standard `.button`s; shown while the pointer is over the message; in the transcript the area keeps a right-side column for them while the pane has actions; each button also carries its action's `getStyleClass()` |
 | `.message-menu` | the context menu of message text | a standard `.context-menu`; the action items carry `.message-action` and their action's `getStyleClass()` |
 | `.chat-pane-transcript` | the `RichTextArea` (`IRC`, `MODERN`) | also a standard `.rich-text-area`; its content padding is set here (wrapping and caret are fixed in code: CSS that sets them again breaks the incubator area, `docs/workarounds.md` W6) |
-| `.message-table`, `.table-cell`, `.table-rule` | a table in a message, a cell (`TextFlow`: its padding parts the columns), the line between two rows | the rule takes the text color, dimmed |
+| `.message-table`, `.message-table-cell`, `.message-table-rule` | a table in a message, a cell (`TextFlow`: its padding parts the columns), the line between two rows | the rule takes the text color, dimmed |
 | `.find-match` | the highlight under a find match | a `Path`: style it with `-fx-fill` and `-fx-opacity` (keep `-fx-stroke-width: 0`); `.find-current` too on the current match |
 | `.style-probe` | an invisible `Label` in the skin | its background lists the lookups the text uses; when CSS changes them, the text is redrawn — if you restyle the text from other lookups, add them here |
 
@@ -114,7 +114,7 @@ Style names of the text (transcript and bubble bodies alike):
 | `incoming`, `outgoing`, `sent`, `pending`, `error`, `continued` | every run of a message | its direction and status; `continued` when it continues its sender's group |
 | `line-paragraph`, `line-heading`, `line-quote`, `line-list-item`, `line-code-block` | the runs of a rendered line | plus `line-heading-1` … `line-heading-6` |
 | `span-bold`, `span-italic`, `span-code`, `span-strikethrough`, `span-link` | a styled run | |
-| `line-table`, `table-header` | the runs in a table cell | real `Text` nodes, restyled at once; `table-header` in the first row |
+| `line-table`, `line-table-header` | the runs in a table cell | real `Text` nodes, restyled at once; `line-table-header` in the first row |
 | `token-<type>` | a run of highlighted code | the `CodeToken` type from the application's `CodeHighlighter`, e.g. `token-string`; no default style |
 
 | CSS property | On | Values | Default |

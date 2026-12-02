@@ -92,7 +92,7 @@ class TablesUiTest {
                     .map(table -> List.copyOf(text(table, table == tables().getFirst() ? "Option" : "a").getStyleClass()))
                     .toList());
             assertThat(classes).as("%s", layout).hasSize(2);
-            assertThat(classes.getFirst()).as("%s", layout).contains("message-text", "incoming", "line-table", "table-header");
+            assertThat(classes.getFirst()).as("%s", layout).contains("message-text", "incoming", "line-table", "line-table-header");
         }
     }
 

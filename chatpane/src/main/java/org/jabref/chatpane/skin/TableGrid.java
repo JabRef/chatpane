@@ -17,8 +17,8 @@ import org.jabref.chatpane.TextLine;
 import org.jabref.chatpane.TextSpan;
 
 /// A table line ([TextLine.Kind#TABLE]) as nodes: one `TextFlow` per cell (style class
-/// `table-cell`), the runs in it `Text`s with the style names message text has everywhere (plus
-/// `table-header` in the first row), and a thin `table-rule` between rows.
+/// `message-table-cell`), the runs in it `Text`s with the style names message text has everywhere (plus
+/// `line-table-header` in the first row), and a thin `message-table-rule` between rows.
 ///
 /// A column is as wide as its widest cell. Where the table gets less than that, the widest
 /// columns give way first ([#fit]) and their cells wrap, so the table never is wider than its
@@ -44,7 +44,7 @@ final class TableGrid extends Region {
             List<TextFlow> cells = new ArrayList<>();
             for (TextLine cell : row) {
                 TextFlow flow = new TextFlow();
-                flow.getStyleClass().add("table-cell");
+                flow.getStyleClass().add("message-table-cell");
                 for (TextSpan span : cell.spans()) {
                     flow.getChildren().add(text(span, names, rows.isEmpty(), context));
                 }
@@ -53,7 +53,7 @@ final class TableGrid extends Region {
             }
             if (!rows.isEmpty()) {
                 Region rule = new Region();
-                rule.getStyleClass().add("table-rule");
+                rule.getStyleClass().add("message-table-rule");
                 rules.add(rule);
                 getChildren().add(rule);
             }
@@ -67,7 +67,7 @@ final class TableGrid extends Region {
         text.getStyleClass().addAll(names);
         text.getStyleClass().add("line-table");
         if (header) {
-            text.getStyleClass().add("table-header");
+            text.getStyleClass().add("line-table-header");
         }
         span.styles().stream().sorted().forEach(style -> text.getStyleClass().add("span-" + style.cssName()));
         String target = span.link();

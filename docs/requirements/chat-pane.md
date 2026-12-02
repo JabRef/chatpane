@@ -239,7 +239,7 @@ Needs: impl, utest
 
 A table is one `TextLine` of kind `TABLE` whose `rows` hold the cells, the header row first, each cell a line of which the spans count (`TextLine.table`); `markdown()` builds it from a GFM pipe table, so `lineCount` stays one per table.
 One line, not one per row: the columns of all rows are laid out together.
-`TableGrid` is its node — a `TextFlow` per cell (`table-cell`) with a `Text` per span carrying the names message text has (`message-text`, direction, status, `line-table`, `span-…`, `table-header` in the first row) and a `table-rule` region between rows; a link in a cell is clicked on its `Text`.
+`TableGrid` is its node — a `TextFlow` per cell (`message-table-cell`) with a `Text` per span carrying the names message text has (`message-text`, direction, status, `line-table`, `span-…`, `line-table-header` in the first row) and a `message-table-rule` region between rows; a link in a cell is clicked on its `Text`.
 A column is as wide as its widest cell; in less space the narrow columns keep their width and the wide ones share the rest equally (`TableGrid.fit`), their cells wrapping — so a table is never wider than the transcript or its bubble.
 The formats (`TranscriptSegments.built`) give the area a `TableParagraph`: a `RichParagraph` with a paragraph region, which the area draws as that region alone, and with the table's text as its one segment — a row per line, tabs between cells — which is what a selection across the table copies.
 Nothing inside a table can be selected, and find does not look into it (`TextLine.plainText` of a table is empty): the area has no characters to place a selection or a highlight on (`docs/upstream.md`, F5).
