@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /// Switching the layout re-renders the same messages in the new shape. Needs the toolkit and a
 /// shown stage (cells exist only once laid out), headless like every UI test (MADR 0008).
-// [utest->dsn~chat-pane-control~5]
+// [utest->dsn~chat-pane-control~6]
 // [utest->dsn~chat-pane-skin~8]
 // [utest->dsn~message-cell-bubbles~3]
 // [utest->dsn~transcript-view~6]
@@ -73,6 +73,19 @@ class ChatPaneUiTest {
             return styledPane.getMessageLayout();
         });
         assertThat(styled).isEqualTo(MessageLayout.IRC);
+    }
+
+    // [utest->dsn~block-gaps~1]
+    @Test
+    void blockGapsAreSettableFromCssInEm() throws Exception {
+        double[] gaps = onFx(() -> {
+            ChatPane styledPane = new ChatPane();
+            styledPane.setStyle("-fx-font-size: 10px; -cp-block-gap: 0.5em; -cp-heading-gap: 12px;");
+            new Scene(styledPane);
+            styledPane.applyCss();
+            return new double[] {styledPane.getBlockGap(), styledPane.getHeadingGap(), new ChatPane().getBlockGap()};
+        });
+        assertThat(gaps).containsExactly(5, 12, ChatPane.DEFAULT_BLOCK_GAP);
     }
 
     @Test

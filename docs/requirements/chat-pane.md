@@ -176,10 +176,10 @@ Covers:
 Needs: impl, utest
 
 ### Control
-`dsn~chat-pane-control~5`
+`dsn~chat-pane-control~6`
 
 `ChatPane` extends `Control` and follows the `javafx.scene.control` architecture (MADR 0009): the control holds state only, its default skin (`createDefaultSkin`) renders it, and its user-agent stylesheet styles it.
-State: an `ObservableList<ChatMessage>` of messages, a styleable `ObjectProperty<MessageLayout>` (default `MODERN`; `null` reads as the default), settable from CSS as `-cp-message-layout` through `getClassCssMetaData()`/`getControlCssMetaData()`, and an `ObjectProperty<DateTimeFormatter>` for the time of a message, used by every layout alike (default: the locale's short time in the system zone; `null` reads as the default, a formatter without zone gets the system zone), a `MessageRenderer` property (default plain text, `null` reads as the default) a nullable `Consumer<String>` link handler, an `ObservableList<MessageAction>` of message actions, and a `UnaryOperator<String>` text localizer (English text in, shown text out; default identity, `null` reads as the default) for the pane's own texts `TEXT_COPY` and `TEXT_SELECT_ALL`; a change of the formatter or the renderer re-renders the shown view.
+State: an `ObservableList<ChatMessage>` of messages, a styleable `ObjectProperty<MessageLayout>` (default `MODERN`; `null` reads as the default), settable from CSS as `-cp-message-layout` through `getClassCssMetaData()`/`getControlCssMetaData()`, and an `ObjectProperty<DateTimeFormatter>` for the time of a message, used by every layout alike (default: the locale's short time in the system zone; `null` reads as the default, a formatter without zone gets the system zone), styleable `blockGap` and `headingGap` double properties (`dsn~block-gaps~1`), a `MessageRenderer` property (default plain text, `null` reads as the default) a nullable `Consumer<String>` link handler, an `ObservableList<MessageAction>` of message actions, and a `UnaryOperator<String>` text localizer (English text in, shown text out; default identity, `null` reads as the default) for the pane's own texts `TEXT_COPY` and `TEXT_SELECT_ALL`; a change of the formatter or the renderer re-renders the shown view.
 The active layout is exposed to CSS as a pseudo-class on the pane (`:bubbles`, `:irc`, `:modern`), kept by one method from an `EnumMap`; the style class is `chat-pane`.
 
 Covers:
@@ -215,6 +215,19 @@ Needs: impl, utest
 `markdown()` is commonmark-java with the GFM strikethrough extension (MADR 0011), walked by a visitor after JabRef's `MarkdownTextFlow`: `•` bullets and numbered markers as the first span of an item, nesting as the level, fenced and indented code as `CODE_BLOCK` lines, HTML as literal text, images as `[alt]` linked to their source; a single line break stays a line break.
 `markdown(highlighter)` is the same with highlighted code (`dsn~code-highlighting~1`).
 Both views render through a `RenderContext` that reads the pane's time formatter, renderer and link handler fresh each time.
+
+Covers:
+- req~rich-text~1
+
+Needs: impl, utest
+
+### Block gaps
+`dsn~block-gaps~1`
+
+A line that starts a new block inside a message (`TextLine.startsBlock`) gets space above it: `ChatPane.blockGap`, or `ChatPane.headingGap` if the line is a heading — so an application can give a long answer air, and headings more of it.
+Both are styleable (`-cp-block-gap`, `-cp-heading-gap`, sizes, so `em` works) and default to 3 px, what the gap was while it was a constant.
+The formats ask the `RenderContext` (`gapAbove`) when they build a paragraph; the skin re-renders the shown view when either changes.
+The space is a paragraph attribute of the `RichTextArea` model, which CSS does not reach — hence properties on the pane instead of a rule on the line's style name.
 
 Covers:
 - req~rich-text~1
@@ -352,7 +365,7 @@ The same actions are also `message-action` buttons in a `message-actions` box (`
 In bubbles the box sits on the inner side of the bubble (as in JabRef's AI chat), shown while the pointer is over the cell.
 In the transcript, `TranscriptActions` is the area's right `SideDecorator`, set only while the pane has actions: a column as wide as the buttons of all the pane's actions, with a slot beside every paragraph; the message under the pointer (`TranscriptModel.messageAt`, tracked on mouse moves, after a scroll and after every change) gets its buttons in the slot of its first paragraph (`TranscriptModel.messageStartAt`).
 The area keeps decorator nodes by paragraph index across model changes, so a slot stands for a position and looks up the message only when it fills.
-The menu texts *Copy* and *Select All* go through the pane's text localizer (`dsn~chat-pane-control~5`); action texts are the application's own.
+The menu texts *Copy* and *Select All* go through the pane's text localizer (`dsn~chat-pane-control~6`); action texts are the application's own.
 
 Covers:
 - req~message-actions~2
@@ -364,7 +377,7 @@ Needs: impl, utest
 ### Transcript view
 `dsn~transcript-view~6`
 
-`TranscriptView` shows one read-only `RichTextArea` (style class `chat-pane-transcript`, incubator module `jfx.incubator.richtext`, MADR 0010) over a `TranscriptModel`, filled by its `TranscriptFormat` (`dsn~transcript-paragraphs~5`); the model is the area's own, no second reference is kept.
+`TranscriptView` shows one read-only `RichTextArea` (style class `chat-pane-transcript`, incubator module `jfx.incubator.richtext`, MADR 0010) over a `TranscriptModel`, filled by its `TranscriptFormat` (`dsn~transcript-paragraphs~6`); the model is the area's own, no second reference is kept.
 `show`/`replaced` set a new model, `appended` appends to it, `updated` updates one message in it (a new model only if that update changes the next message's grouping), `hide` sets `null`; the context menu is `MessageMenu`, the action buttons are `TranscriptActions` (`dsn~message-actions~4`).
 Selection, the standard context menu and *Copy* are the area's own; copying exports plain text among the model's formats; links work through `LinkInteraction` (`dsn~message-links~1`).
 Read-only, wrapping, the hidden caret and no current-paragraph highlight are set in code — in `chatpane.css` a CSS pass that sets them again breaks the area (Workaround W6); the content padding stays in CSS.
@@ -393,13 +406,13 @@ Covers:
 Needs: impl, utest
 
 ### Transcript formats
-`dsn~transcript-paragraphs~5`
+`dsn~transcript-paragraphs~6`
 
 A `TranscriptFormat` turns one message into built paragraphs (`TranscriptLine`: the `RichParagraph` and its links), and says how many it would build (`paragraphCount`) without building them — the transcript model counts every message but builds only the visible ones (`dsn~transcript-model~5`); the count is the renderer's `lineCount` (plus the header).
 Three implementations, over the rendered `TextLine`s of the `RenderContext`: `IrcTranscript`, `ModernTranscript`, and `BodyFormat` (the lines alone — the body of a bubble and of a modern entry).
 `IrcTranscript`: the first rendered line of a message prefixed `time <sender> `, every further line a paragraph of its own.
 `ModernTranscript`: a header paragraph `sender  time` for a message that starts a group, then the `BodyFormat` paragraphs.
-Shared building blocks are in `TranscriptSegments`: a paragraph that starts a group has 6 px space above it, one that starts a block within a message 3 px, a nested list item or quote 16 px of indentation per level (the model's unit is pixels); segments carry only CSS style names — `message-time`, `message-sender`, `message-text`, `incoming` or `outgoing`, `continued` for a message that continues its group (the states a bubble cell has as pseudo-classes), and for rendered text `line-<kind>` (plus `line-heading-<level>`) and `span-<style>` (plus `span-link`), in highlighted code `token-<type>` — so colors stay in CSS (MADR 0007).
+Shared building blocks are in `TranscriptSegments`: a paragraph that starts a group has 6 px space above it, one that starts a block within a message the pane's block gap (`dsn~block-gaps~1`), a nested list item or quote 16 px of indentation per level (the model's unit is pixels); segments carry only CSS style names — `message-time`, `message-sender`, `message-text`, `incoming` or `outgoing`, `continued` for a message that continues its group (the states a bubble cell has as pseudo-classes), and for rendered text `line-<kind>` (plus `line-heading-<level>`) and `span-<style>` (plus `span-link`), in highlighted code `token-<type>` — so colors stay in CSS (MADR 0007).
 
 Covers:
 - req~choose-message-layout~1

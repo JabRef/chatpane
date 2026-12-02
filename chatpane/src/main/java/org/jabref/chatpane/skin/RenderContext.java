@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -30,29 +31,34 @@ final class RenderContext {
     private final Supplier<List<MessageAction>> actions;
     private final Supplier<ZoneId> zone;
     private final Supplier<UnaryOperator<String>> localizer;
+    private final DoubleSupplier blockGap;
+    private final DoubleSupplier headingGap;
     private final FindHighlights findHighlights = new FindHighlights();
 
     RenderContext(Function<Instant, String> time, Supplier<MessageRenderer> renderer,
             Supplier<@Nullable Consumer<String>> linkHandler) {
-        this(time, renderer, linkHandler, List::of, ZoneId::systemDefault, UnaryOperator::identity);
+        this(time, renderer, linkHandler, List::of, ZoneId::systemDefault, UnaryOperator::identity,
+                () -> ChatPane.DEFAULT_BLOCK_GAP, () -> ChatPane.DEFAULT_BLOCK_GAP);
     }
 
     RenderContext(Function<Instant, String> time, Supplier<MessageRenderer> renderer,
             Supplier<@Nullable Consumer<String>> linkHandler, Supplier<List<MessageAction>> actions, Supplier<ZoneId> zone,
-            Supplier<UnaryOperator<String>> localizer) {
+            Supplier<UnaryOperator<String>> localizer, DoubleSupplier blockGap, DoubleSupplier headingGap) {
         this.time = time;
         this.renderer = renderer;
         this.linkHandler = linkHandler;
         this.actions = actions;
         this.zone = zone;
         this.localizer = localizer;
+        this.blockGap = blockGap;
+        this.headingGap = headingGap;
     }
 
     /// The context of a live pane: its current properties, whenever asked.
     static RenderContext of(ChatPane pane) {
         return new RenderContext(instant -> pane.getTimeFormatter().format(instant), pane::getMessageRenderer,
                 pane::getLinkHandler, pane::getMessageActions, () -> pane.getTimeFormatter().getZone(),
-                pane::getTextLocalizer);
+                pane::getTextLocalizer, pane::getBlockGap, pane::getHeadingGap);
     }
 
     /// The find matches to highlight; the skin updates them, the formats read them.
@@ -63,6 +69,13 @@ final class RenderContext {
     /// The find matches in line `line` of `message`.
     List<FindHighlights.Range> found(ChatMessage message, int line) {
         return findHighlights.in(message, line);
+    }
+
+    /// The space above `line` when it starts a block inside a message: the pane's heading gap for
+    /// a heading, its block gap otherwise.
+    // [impl->dsn~block-gaps~1]
+    double gapAbove(TextLine line) {
+        return (line.kind() == TextLine.Kind.HEADING ? headingGap : blockGap).getAsDouble();
     }
 
     String time(Instant instant) {
