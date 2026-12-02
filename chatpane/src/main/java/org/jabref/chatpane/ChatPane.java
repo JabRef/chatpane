@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 import javafx.beans.Observable;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
@@ -23,9 +24,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.CssMetaData;
 import javafx.css.PseudoClass;
+import javafx.css.SimpleStyleableDoubleProperty;
 import javafx.css.SimpleStyleableObjectProperty;
 import javafx.css.StyleConverter;
 import javafx.css.Styleable;
+import javafx.css.StyleableDoubleProperty;
 import javafx.css.StyleableObjectProperty;
 import javafx.css.StyleableProperty;
 import javafx.scene.control.Control;
@@ -50,8 +53,9 @@ import org.jabref.chatpane.skin.ChatPaneSkin;
 /// from the standard Modena lookups (`-fx-accent`, `-fx-base`, `-fx-background`, …), so it looks
 /// native in any theme. Hooks: the style class `chat-pane`, one pseudo-class per layout
 /// (`:bubbles`, `:irc`, `:modern`), and the cell hooks listed in the README's CSS reference.
-/// The layout itself is styleable too: `.chat-pane { -cp-message-layout: bubbles; }`.
-// [impl->dsn~chat-pane-control~5]
+/// The layout itself is styleable too: `.chat-pane { -cp-message-layout: bubbles; }`, and so is
+/// the space between the blocks of a message (`-cp-block-gap`, `-cp-heading-gap`).
+// [impl->dsn~chat-pane-control~6]
 public class ChatPane extends Control {
 
     /// The context menu's *Copy*, as [#textLocalizerProperty()] gets it.
@@ -59,6 +63,9 @@ public class ChatPane extends Control {
 
     /// The context menu's *Select All*, as [#textLocalizerProperty()] gets it.
     public static final String TEXT_SELECT_ALL = "Select All";
+
+    /// The space above a block inside a message a new pane starts with, in pixels.
+    public static final double DEFAULT_BLOCK_GAP = 3;
 
     /// The layout a new pane starts with.
     public static final MessageLayout DEFAULT_LAYOUT = MessageLayout.MODERN;
@@ -87,6 +94,12 @@ public class ChatPane extends Control {
                     updateLayoutPseudoClasses();
                 }
             };
+
+    private final StyleableDoubleProperty blockGap =
+            new SimpleStyleableDoubleProperty(StyleableProperties.BLOCK_GAP, this, "blockGap", DEFAULT_BLOCK_GAP);
+
+    private final StyleableDoubleProperty headingGap =
+            new SimpleStyleableDoubleProperty(StyleableProperties.HEADING_GAP, this, "headingGap", DEFAULT_BLOCK_GAP);
 
     private final ObjectProperty<DateTimeFormatter> timeFormatter =
             new SimpleObjectProperty<>(this, "timeFormatter", defaultTimeFormatter());
@@ -161,6 +174,37 @@ public class ChatPane extends Control {
 
     public final void setMessageLayout(MessageLayout layout) {
         messageLayout.set(layout);
+    }
+
+    /// The space above a line that starts a new block inside a message ([TextLine#startsBlock()]:
+    /// a paragraph after a list, …), in pixels; a change re-renders the shown view.
+    /// CSS: `-cp-block-gap: <size>`, e.g. `0.5em`.
+    // [impl->dsn~block-gaps~1]
+    public final DoubleProperty blockGapProperty() {
+        return blockGap;
+    }
+
+    public final double getBlockGap() {
+        return blockGap.get();
+    }
+
+    public final void setBlockGap(double gap) {
+        blockGap.set(gap);
+    }
+
+    /// The space above a heading that starts a new block, in place of [#blockGapProperty()], so
+    /// headings can stand clearer of what is above them. CSS: `-cp-heading-gap: <size>`.
+    // [impl->dsn~block-gaps~1]
+    public final DoubleProperty headingGapProperty() {
+        return headingGap;
+    }
+
+    public final double getHeadingGap() {
+        return headingGap.get();
+    }
+
+    public final void setHeadingGap(double gap) {
+        headingGap.set(gap);
     }
 
     /// How a message's time reads, in every layout alike. Setting `null` falls back to
@@ -324,11 +368,41 @@ public class ChatPane extends Control {
                     }
                 };
 
+        private static final CssMetaData<ChatPane, Number> BLOCK_GAP =
+                new CssMetaData<>("-cp-block-gap", StyleConverter.getSizeConverter(), DEFAULT_BLOCK_GAP) {
+
+                    @Override
+                    public boolean isSettable(ChatPane pane) {
+                        return !pane.blockGap.isBound();
+                    }
+
+                    @Override
+                    public StyleableProperty<Number> getStyleableProperty(ChatPane pane) {
+                        return pane.blockGap;
+                    }
+                };
+
+        private static final CssMetaData<ChatPane, Number> HEADING_GAP =
+                new CssMetaData<>("-cp-heading-gap", StyleConverter.getSizeConverter(), DEFAULT_BLOCK_GAP) {
+
+                    @Override
+                    public boolean isSettable(ChatPane pane) {
+                        return !pane.headingGap.isBound();
+                    }
+
+                    @Override
+                    public StyleableProperty<Number> getStyleableProperty(ChatPane pane) {
+                        return pane.headingGap;
+                    }
+                };
+
         private static final List<CssMetaData<? extends Styleable, ?>> STYLEABLES;
 
         static {
             List<CssMetaData<? extends Styleable, ?>> styleables = new ArrayList<>(Control.getClassCssMetaData());
             styleables.add(MESSAGE_LAYOUT);
+            styleables.add(BLOCK_GAP);
+            styleables.add(HEADING_GAP);
             STYLEABLES = Collections.unmodifiableList(styleables);
         }
     }

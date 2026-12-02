@@ -114,6 +114,8 @@ Style names of the text (transcript and bubble bodies alike):
 | CSS property | On | Values | Default |
 |--------------|----|--------|---------|
 | `-cp-message-layout` | `.chat-pane` | `bubbles`, `irc`, `modern` | `modern` |
+| `-cp-block-gap` | `.chat-pane` | a size: the space above a block inside a message (a paragraph after a list, …) | `3px` |
+| `-cp-heading-gap` | `.chat-pane` | a size: the space above a heading inside a message | `3px` |
 
 Example — green outgoing bubbles, IRC layout by default:
 

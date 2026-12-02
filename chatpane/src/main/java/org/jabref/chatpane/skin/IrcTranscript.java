@@ -15,7 +15,7 @@ import static org.jabref.chatpane.skin.TranscriptSegments.paragraphFor;
 
 /// [org.jabref.chatpane.MessageLayout#IRC]: the first line of a message as
 /// `time <sender> text`, every further rendered line a paragraph of its own.
-// [impl->dsn~transcript-paragraphs~5]
+// [impl->dsn~transcript-paragraphs~6]
 final class IrcTranscript implements TranscriptFormat {
 
     private final RenderContext context;
@@ -29,7 +29,7 @@ final class IrcTranscript implements TranscriptFormat {
         List<TextLine> lines = context.lines(message);
         String time = context.time(message.sentAt());
         String sender = "<" + message.sender() + ">";
-        RichParagraph.Builder first = paragraphFor(lines.getFirst(), !continued)
+        RichParagraph.Builder first = paragraphFor(lines.getFirst(), !continued, context)
                 .addWithStyleNames(time, names("message-time", message, continued))
                 .addSegment(" ")
                 .addWithStyleNames(sender, names("message-sender", message, continued))
@@ -40,7 +40,7 @@ final class IrcTranscript implements TranscriptFormat {
         paragraphs.add(new TranscriptLine(first.build(), links));
         for (int i = 1; i < lines.size(); i++) {
             TextLine line = lines.get(i);
-            RichParagraph.Builder paragraph = paragraphFor(line, false);
+            RichParagraph.Builder paragraph = paragraphFor(line, false, context);
             List<TranscriptLine.Link> lineLinks = addLine(paragraph, 0, line, message, continued, context.found(message, i));
             paragraphs.add(new TranscriptLine(paragraph.build(), lineLinks));
         }

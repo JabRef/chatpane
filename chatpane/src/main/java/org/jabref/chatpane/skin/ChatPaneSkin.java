@@ -62,6 +62,8 @@ public final class ChatPaneSkin extends SkinBase<ChatPane> {
         // How a message reads changed: render the shown view again.
         registerChangeListener(control.timeFormatterProperty(), _ -> rerender());
         registerChangeListener(control.messageRendererProperty(), _ -> rerender());
+        registerChangeListener(control.blockGapProperty(), _ -> rerender());
+        registerChangeListener(control.headingGapProperty(), _ -> rerender());
         // The bubbles' action buttons are built with the cells.
         registerListChangeListener(control.getMessageActions(), _ -> rerender());
         registerListChangeListener(control.getMessages(), this::messagesChanged);

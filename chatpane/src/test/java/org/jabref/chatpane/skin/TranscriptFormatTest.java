@@ -17,7 +17,7 @@ import static org.jabref.chatpane.ChatMessage.Direction.INCOMING;
 import static org.jabref.chatpane.ChatMessage.Direction.OUTGOING;
 import static org.assertj.core.api.Assertions.assertThat;
 
-// [utest->dsn~transcript-paragraphs~5]
+// [utest->dsn~transcript-paragraphs~6]
 class TranscriptFormatTest {
 
     private static final Instant T0 = Instant.parse("2026-09-22T10:00:00Z");
@@ -103,6 +103,18 @@ class TranscriptFormatTest {
         assertThat(TranscriptSegments.styleNames("message-text", mine, false)).containsExactly("message-text", "outgoing", "sent");
         assertThat(TranscriptSegments.styleNames("message-text", CONVERSATION.getFirst(), true))
                 .containsExactly("message-text", "incoming", "sent", "continued");
+    }
+
+    // [utest->dsn~block-gaps~1]
+    @Test
+    void aBlockGetsThePanesBlockGapAndAHeadingItsHeadingGap() {
+        RenderContext spaced = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null, List::of,
+                java.time.ZoneId::systemDefault, java.util.function.UnaryOperator::identity, () -> 8, () -> 20);
+        ChatMessage message = new ChatMessage("alice", "Intro\n\n## Heading\n\nText", Instant.parse("2026-09-22T10:00:00Z"), INCOMING);
+
+        assertThat(new BodyFormat(spaced).paragraphs(message, false))
+                .extracting(line -> line.paragraph().getParagraphAttributes().get(StyleAttributeMap.SPACE_ABOVE))
+                .containsExactly(null, 20.0, 8.0);
     }
 
     @Test

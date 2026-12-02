@@ -26,9 +26,6 @@ final class TranscriptSegments {
     /// Space above a paragraph that starts a group, in pixels (the model's unit).
     static final double GROUP_GAP = 6;
 
-    /// Space above a line that starts a new block inside a message (a paragraph after a list, …).
-    static final double BLOCK_GAP = 3;
-
     /// Indentation per nesting level of a list item or quote.
     static final double INDENT = 16;
 
@@ -49,13 +46,13 @@ final class TranscriptSegments {
     }
 
     /// Starts a paragraph for a rendered `line`: its indentation and the space above it —
-    /// [#GROUP_GAP] if it starts a group, else [#BLOCK_GAP] if it starts a block.
-    static RichParagraph.Builder paragraphFor(TextLine line, boolean startsGroup) {
+    /// [#GROUP_GAP] if it starts a group, else the pane's block or heading gap if it starts a block.
+    static RichParagraph.Builder paragraphFor(TextLine line, boolean startsGroup, RenderContext context) {
         StyleAttributeMap.Builder attributes = StyleAttributeMap.builder();
         if (startsGroup) {
             attributes.setSpaceAbove(GROUP_GAP);
         } else if (line.startsBlock()) {
-            attributes.setSpaceAbove(BLOCK_GAP);
+            attributes.setSpaceAbove(context.gapAbove(line));
         }
         boolean nests = line.kind() == TextLine.Kind.LIST_ITEM || line.kind() == TextLine.Kind.QUOTE;
         if (nests && line.level() > 0) {

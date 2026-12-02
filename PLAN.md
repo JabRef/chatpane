@@ -9,6 +9,12 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-02* — **Block gaps are styleable (`dsn~block-gaps~1`).**
+From the same use in ContextSwitcher: "So richtig hübsch ist das noch nicht? … Abstände" — a long Markdown answer read cramped, and the application could only fake air with empty lines.
+`ChatPane.blockGap` and `headingGap` (`-cp-block-gap`, `-cp-heading-gap`, sizes, default 3 px as before) replace the constant; the formats ask `RenderContext.gapAbove`, the skin re-renders on a change.
+Properties on the pane, not a rule on `line-…`: the space is a paragraph attribute of the model, which CSS does not reach.
+Stacked on the wheel pull request; Markdown tables come on top of this one.
+
 *2026-12-02* — **Bubble list: a wheel notch scrolls its pixels (`dsn~bubble-view~5`).**
 Oliver, using the pane for Claude chats in ContextSwitcher on Windows: "Beim Mausrad springt er viele Zeilen, das sollte sanfter gehen."
 Windows reports the wheel in lines; a `VirtualFlow` takes a line for the average visible cell, at least an eighth of the viewport — three lines a notch are three bubbles, or over a third of the view with a tall reply.
