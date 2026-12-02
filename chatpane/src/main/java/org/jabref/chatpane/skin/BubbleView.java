@@ -19,7 +19,7 @@ import org.jabref.chatpane.FindMatch;
 /// The mouse wheel over a bubble scrolls the list by itself: a body as tall as its text passes
 /// wheel events on. (The `TextArea` bodies before did not; the filter that fixed it, W2 in
 /// docs/workarounds.md, went with them.)
-// [impl->dsn~bubble-view~4]
+// [impl->dsn~bubble-view~5]
 final class BubbleView implements ConversationView {
 
     private final ObservableList<ChatMessage> items = FXCollections.observableArrayList();

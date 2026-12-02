@@ -5,6 +5,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.skin.ListViewSkin;
 import javafx.scene.control.skin.VirtualFlow;
+import javafx.scene.input.ScrollEvent;
 
 import org.jabref.chatpane.ChatMessage;
 
@@ -22,7 +23,12 @@ import org.jabref.chatpane.ChatMessage;
 ///
 /// Unpinned, the position as a fraction would also move the view when messages above it are
 /// removed: [#removing(int, int)] keeps the top message where it is instead.
-// [impl->dsn~bubble-view~4]
+///
+/// The wheel scrolls by the pixels its event carries. Where the platform reports the wheel in
+/// lines (Windows), a `VirtualFlow` takes a line for a cell — at least an eighth of the viewport
+/// — so one notch of three lines moved a conversation by three bubbles or more than a third of
+/// the view.
+// [impl->dsn~bubble-view~5]
 final class BubbleFlow extends VirtualFlow<ListCell<ChatMessage>> {
 
     /// At or past this position the flow is at the end; positions are fractions of the content.
@@ -43,6 +49,12 @@ final class BubbleFlow extends VirtualFlow<ListCell<ChatMessage>> {
         positionProperty().addListener((_, _, position) -> {
             if (!inLayout) {
                 following = position.doubleValue() >= END;
+            }
+        });
+        addEventFilter(ScrollEvent.SCROLL, event -> {
+            if (event.getTextDeltaYUnits() == ScrollEvent.VerticalTextScrollUnits.LINES && event.getDeltaY() != 0) {
+                scrollPixels(-event.getDeltaY());
+                event.consume();
             }
         });
     }

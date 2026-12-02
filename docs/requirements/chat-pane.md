@@ -270,7 +270,7 @@ Needs: impl
 ### Skin
 `dsn~chat-pane-skin~8`
 
-`ChatPaneSkin` holds one `ConversationView` per layout in an `EnumMap` — the one place that maps layouts to views: `BUBBLES` → `BubbleView` (`dsn~bubble-view~4`), `IRC` → `TranscriptView` with `IrcTranscript`, `MODERN` → `TranscriptView` with `ModernTranscript` (`dsn~transcript-view~6`).
+`ChatPaneSkin` holds one `ConversationView` per layout in an `EnumMap` — the one place that maps layouts to views: `BUBBLES` → `BubbleView` (`dsn~bubble-view~5`), `IRC` → `TranscriptView` with `IrcTranscript`, `MODERN` → `TranscriptView` with `ModernTranscript` (`dsn~transcript-view~6`).
 A layout change hides the shown view, puts the new one on screen and then shows it (so its text cells are built in the scene, with the pane's CSS); a change of the time formatter, the renderer or the actions renders the shown view again; the skin's only other job is to report each change of the messages to the shown view, as an append, the replacement of one message, a removal, or anything else (`dsn~message-changes~3`).
 Listeners go through `SkinBase.registerChangeListener`/`registerListChangeListener`, so `dispose()` removes them; it also hides the shown view, so a replaced skin keeps nothing alive.
 The skin is `final` (Effective Java item 19): it offers no hooks to override, and a different look is a different skin (`setSkin`, `-fx-skin`).
@@ -308,7 +308,7 @@ Covers:
 Needs: impl, utest
 
 ### Bubble view
-`dsn~bubble-view~4`
+`dsn~bubble-view~5`
 
 `BubbleView` shows a virtualized `ListView` (style class `chat-pane-list`, MADR 0009) of `MessageCell`s over its own copy of the messages: `show`/`replaced` set it, `appended` adds the new tail, `updated` sets the one item (and its successor's, if the change affects that one's grouping), `removed` removes the items (and sets the successor's, likewise), `hide` clears it.
 Text counts as selected when the scene's focus owner is a `BubbleText` of this list with a non-empty selection; otherwise a change scrolls to the last message and pins the list there.
@@ -317,6 +317,7 @@ So the list's skin (`BubbleFlow.Skin`) lays it out with a `BubbleFlow`, a `Virtu
 A position change outside a layout pass is the user's: it unpins the flow, unless it ends at the very end, which pins it again; a change with text selected unpins it too.
 Unpinned, the fraction would also shift the view when messages above it are removed: before a removal the flow notes the top message and its offset, and its next layout puts that message back there.
 The wheel over a body scrolls the list by itself (the content-high area passes wheel events on).
+A wheel event that counts in lines (Windows) scrolls the list by the pixels the event carries, as one without line units does anyway: a `VirtualFlow` takes a line for a cell and for at least an eighth of the viewport, so a notch of three lines moved the conversation by three bubbles, or by more than a third of the view where a bubble is tall.
 
 Covers:
 - req~show-conversation~2
