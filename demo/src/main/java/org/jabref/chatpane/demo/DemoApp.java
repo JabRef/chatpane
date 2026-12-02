@@ -241,7 +241,10 @@ public class DemoApp extends Application {
                         + " so here is one that is long enough to show whether they do.", start.plusSeconds(400), INCOMING),
                 new ChatMessage("alice", "IRC, *obviously*. And **Markdown** now works in every layout:\n"
                         + "- `code`, ~~strike~~ and [links](https://github.com/calixtus/chatpane)\n"
-                        + "- lists\n  1. nested\n  2. numbered\n\n> a quote", start.plusSeconds(460), INCOMING),
+                        + "- lists\n  1. nested\n  2. numbered\n\n> a quote\n\n"
+                        + "| Layout | Reads like | Text |\n|---|---|---|\n"
+                        + "| bubbles | a messenger | one selectable body per message |\n"
+                        + "| irc, modern | a log | one document, select across messages |", start.plusSeconds(460), INCOMING),
                 new ChatMessage("bob", """
                         And code blocks are highlighted, here as JSON:
                         ```json

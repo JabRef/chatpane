@@ -9,6 +9,13 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-02* — **Markdown tables (`dsn~tables~1`).**
+Oliver, same use: "Markdown tables" showed as their source; ContextSwitcher had turned them into monospace lines ("Tabellen monospace klingt seltsam - aber geht mit library nicht anders?") — he chose a real grid over tab stops, because Claude's tables have long cells.
+A table is one `TextLine` (`Kind.TABLE`, `rows`), `markdown()` builds it with commonmark's tables extension; `TableGrid` lays it out (columns as wide as their cells, the widest give way first, cells wrap), `TableParagraph` hands it to the area as a paragraph region.
+Found on the way: a `RichParagraph` subclass may have a region *and* segments — the area draws the region, a copy exports the segments; so a selection across a table copies its rows tab-separated.
+Limits, both for want of characters in a region paragraph (F5 in `docs/upstream.md`): no selection inside a table, find does not look into it. No column alignment yet.
+Looked at in a headless snapshot of all three layouts, not on Windows.
+
 *2026-12-02* — **Block gaps are styleable (`dsn~block-gaps~1`).**
 From the same use in ContextSwitcher: "So richtig hübsch ist das noch nicht? … Abstände" — a long Markdown answer read cramped, and the application could only fake air with empty lines.
 `ChatPane.blockGap` and `headingGap` (`-cp-block-gap`, `-cp-heading-gap`, sizes, default 3 px as before) replace the constant; the formats ask `RenderContext.gapAbove`, the skin re-renders on a change.

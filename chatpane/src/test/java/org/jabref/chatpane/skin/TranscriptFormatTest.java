@@ -117,6 +117,28 @@ class TranscriptFormatTest {
                 .containsExactly(null, 20.0, 8.0);
     }
 
+    // [utest->dsn~tables~1]
+    @Test
+    void columnsKeepTheirWidthWhileTheyFitAndTheWidestGiveWayFirst() {
+        assertThat(TableGrid.fit(new double[] {40, 300, 60}, 500)).containsExactly(40, 300, 60);
+        assertThat(TableGrid.fit(new double[] {40, 300, 60}, 250)).containsExactly(40, 150, 60);
+        assertThat(TableGrid.fit(new double[] {40, 300, 200}, 240)).containsExactly(40, 100, 100);
+        assertThat(TableGrid.fit(new double[] {40, 300}, 0)).containsExactly(0, 0);
+    }
+
+    // [utest->dsn~tables~1]
+    @Test
+    void aTableIsOneParagraphInEveryFormatAlsoBehindTheIrcPrefix() {
+        RenderContext markdown = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null);
+        ChatMessage message = new ChatMessage("bob", "| a |\n|---|\n| 1 |\n\nafter", T0, INCOMING);
+
+        for (TranscriptFormat format : List.of(new BodyFormat(markdown), new IrcTranscript(markdown), new ModernTranscript(markdown))) {
+            assertThat(format.paragraphs(message, true)).hasSize(format.paragraphCount(message, true)).hasSize(2);
+        }
+        assertThat(new BodyFormat(markdown).paragraphs(message, true).getFirst().paragraph().getParagraphRegion()).isNotNull();
+        assertThat(new IrcTranscript(markdown).paragraphs(message, true).getFirst().paragraph().getPlainText()).startsWith("10:00 <bob> ");
+    }
+
     @Test
     void markdownLinksAreFoundByOffsetAfterTheIrcPrefix() {
         RenderContext markdown = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null);

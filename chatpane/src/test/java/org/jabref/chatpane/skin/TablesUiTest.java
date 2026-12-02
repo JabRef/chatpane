@@ -1,0 +1,154 @@
+package org.jabref.chatpane.skin;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.application.Application;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Region;
+import javafx.scene.text.Text;
+import javafx.stage.Stage;
+
+import jfx.incubator.scene.control.richtext.RichTextArea;
+
+import org.junit.jupiter.api.Test;
+
+import org.jabref.chatpane.ChatMessage;
+import org.jabref.chatpane.ChatPane;
+import org.jabref.chatpane.FxTestApplication;
+import org.jabref.chatpane.MessageLayout;
+import org.jabref.chatpane.MessageRenderer;
+
+import static org.jabref.chatpane.ChatMessage.Direction.INCOMING;
+import static org.jabref.chatpane.ChatMessage.Direction.OUTGOING;
+import static org.jabref.chatpane.FxThread.onFx;
+import static org.jabref.chatpane.FxThread.settle;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/// A Markdown table in a message: a grid in every layout, no wider than its place — the long
+/// cell wraps in a bubble — and a small table makes a small bubble; copied as rows of cells. Messages: a wide table
+/// between two paragraphs (incoming), a tiny one (outgoing).
+// [utest->dsn~tables~1]
+@FxTestApplication(TablesUiTest.TestApp.class)
+class TablesUiTest {
+
+    private static final Instant T0 = Instant.parse("2026-09-22T10:00:00Z");
+    private static final String WIDE = "Here is the comparison:\n\n| Option | What it does | Cost |\n|---|---|---|\n"
+            + "| **Grid** | Real columns, cells wrap when the table is wider than its place, styles stay | high |\n"
+            + "| Tabs | `code` and a [link](https://example.org) | low |\n\nThat is all.";
+
+    private static ChatPane pane;
+    private static final List<String> OPENED = new ArrayList<>();
+
+    public static class TestApp extends Application {
+
+        @Override
+        public void start(Stage stage) {
+            pane = new ChatPane();
+            pane.setMessageRenderer(MessageRenderer.markdown());
+            pane.setLinkHandler(OPENED::add);
+            pane.getMessages().addAll(List.of(
+                    new ChatMessage("alice", WIDE, T0, INCOMING),
+                    new ChatMessage("me", "| a | b |\n|---|---|\n| 1 | 2 |", T0.plusSeconds(600), OUTGOING)));
+            stage.setScene(new Scene(pane, 560, 420));
+            stage.show();
+        }
+    }
+
+    /// The shown tables, top to bottom — not the ones a bubble measures its width with, whose
+    /// parent is hidden. Call on the FX thread.
+    private static List<Region> tables() {
+        return pane.lookupAll(".message-table").stream()
+                .map(Region.class::cast)
+                .filter(table -> table.getParent().isVisible() && table.getWidth() > 0)
+                .sorted(java.util.Comparator.comparingDouble(table -> table.localToScene(0, 0).getY()))
+                .toList();
+    }
+
+    private static Text text(Node table, String content) {
+        return (Text) table.lookupAll(".line-table").stream()
+                .filter(node -> node instanceof Text text && text.getText().equals(content))
+                .findFirst().orElseThrow();
+    }
+
+    private static void show(MessageLayout layout) throws Exception {
+        onFx(() -> {
+            pane.setMessageLayout(layout);
+            return null;
+        });
+        settle(pane);
+    }
+
+    @Test
+    void aTableIsAGridInEveryLayout() throws Exception {
+        for (MessageLayout layout : MessageLayout.values()) {
+            show(layout);
+            List<List<String>> classes = onFx(() -> tables().stream()
+                    .map(table -> List.copyOf(text(table, table == tables().getFirst() ? "Option" : "a").getStyleClass()))
+                    .toList());
+            assertThat(classes).as("%s", layout).hasSize(2);
+            assertThat(classes.getFirst()).as("%s", layout).contains("message-text", "incoming", "line-table", "line-table-header");
+        }
+    }
+
+    @Test
+    void aWideTableWrapsItsCellsInsideTheBubbleAndASmallOneMakesASmallBubble() throws Exception {
+        show(MessageLayout.BUBBLES);
+        double[] measures = onFx(() -> {
+            Region wide = tables().get(0);
+            Region small = tables().get(1);
+            Region body = (Region) pane.lookupAll(".message-body").stream()
+                    .filter(node -> wide.localToScene(0, 0).getY() >= node.localToScene(0, 0).getY()
+                            && ((Region) node).getWidth() > 0 && node.isVisible())
+                    .max(java.util.Comparator.comparingDouble(node -> node.localToScene(0, 0).getY())).orElseThrow();
+            double rowOfOneLine = text(wide, "Tabs").getParent().getLayoutBounds().getHeight();
+            double wrappedRow = text(wide, "Grid").getParent().getLayoutBounds().getHeight();
+            double below = body.localToScene(0, body.getHeight()).getY() - wide.localToScene(0, wide.getHeight()).getY();
+            return new double[] {wide.getWidth(), body.getWidth(), wrappedRow / rowOfOneLine, below, small.getWidth()};
+        });
+        assertThat(measures[0]).as("table within the body").isLessThanOrEqualTo(measures[1] + 0.5);
+        assertThat(measures[1]).as("body within the bubble's share").isLessThanOrEqualTo(560 * 0.7);
+        assertThat(measures[2]).as("the long cell's row is taller").isGreaterThan(1.5);
+        assertThat(measures[3]).as("the body holds the table and the line below it").isGreaterThan(10);
+        assertThat(measures[4]).as("a small table stays small").isLessThan(100);
+    }
+
+    @Test
+    void aLinkInACellOpens() throws Exception {
+        show(MessageLayout.MODERN);
+        onFx(() -> {
+            Text link = text(tables().getFirst(), "link");
+            link.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 1, 1, 1, 1, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            return null;
+        });
+        assertThat(OPENED).containsExactly("https://example.org");
+    }
+
+    @Test
+    void aSelectionAcrossATableCopiesItsRowsWithTabs() throws Exception {
+        show(MessageLayout.MODERN);
+        onFx(() -> {
+            ((RichTextArea) pane.lookup(".chat-pane-transcript")).selectAll();
+            return null;
+        });
+        // The selection is drawn over the table too, without trouble.
+        settle(pane);
+        String copied = onFx(() -> {
+            ((RichTextArea) pane.lookup(".chat-pane-transcript")).copy();
+            return Clipboard.getSystemClipboard().getString();
+        });
+        assertThat(copied.lines()).containsSubsequence(
+                "Here is the comparison:",
+                "Option\tWhat it does\tCost",
+                "Tabs\tcode and a link\tlow",
+                "That is all.",
+                "a\tb",
+                "1\t2");
+    }
+}

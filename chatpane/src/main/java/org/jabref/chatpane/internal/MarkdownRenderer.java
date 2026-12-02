@@ -10,10 +10,13 @@ import java.util.Set;
 
 import org.commonmark.ext.gfm.strikethrough.Strikethrough;
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension;
+import org.commonmark.ext.gfm.tables.TableBlock;
+import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.BlockQuote;
 import org.commonmark.node.BulletList;
 import org.commonmark.node.Code;
+import org.commonmark.node.CustomBlock;
 import org.commonmark.node.CustomNode;
 import org.commonmark.node.Emphasis;
 import org.commonmark.node.FencedCodeBlock;
@@ -45,7 +48,7 @@ import org.jabref.chatpane.TextLine.Kind;
 import org.jabref.chatpane.TextSpan;
 import org.jabref.chatpane.TextSpan.Style;
 
-/// [MessageRenderer#markdown()]: CommonMark (commonmark-java) plus strikethrough, into lines.
+/// [MessageRenderer#markdown()]: CommonMark (commonmark-java) plus strikethrough and tables, into lines.
 ///
 /// The coverage follows JabRef's `MarkdownTextFlow` (MIT; `jabgui/…/gui/util/component/`, JabRef
 /// `b91795ad59`), whose flexmark visitor this re-cuts for commonmark and for lines instead of
@@ -54,7 +57,7 @@ import org.jabref.chatpane.TextSpan.Style;
 /// CommonMark (and like chat clients), a single line break stays a line break.
 ///
 /// With a [CodeHighlighter], code blocks are split into its tokens ([#highlight]).
-// [impl->dsn~message-renderers~2]
+// [impl->dsn~message-renderers~3]
 public final class MarkdownRenderer implements MessageRenderer {
 
     public static final MarkdownRenderer INSTANCE = new MarkdownRenderer(null);
@@ -65,7 +68,8 @@ public final class MarkdownRenderer implements MessageRenderer {
     private static final String RULE = "―".repeat(12);
 
     /// Thread-safe, per commonmark-java.
-    private final Parser parser = Parser.builder().extensions(List.of(StrikethroughExtension.create())).build();
+    private final Parser parser = Parser.builder()
+            .extensions(List.of(StrikethroughExtension.create(), TablesExtension.create())).build();
 
     private final @Nullable CodeHighlighter highlighter;
 
@@ -261,6 +265,32 @@ public final class MarkdownRenderer implements MessageRenderer {
                 add(line);
                 endLine();
             }
+        }
+
+        /// A table becomes one line: sections (head, body), their rows, their cells.
+        // [impl->dsn~tables~1]
+        @Override
+        public void visit(CustomBlock block) {
+            if (!(block instanceof TableBlock)) {
+                visitChildren(block);
+                return;
+            }
+            endLine();
+            List<List<TextLine>> rows = new ArrayList<>();
+            for (Node section = block.getFirstChild(); section != null; section = section.getNext()) {
+                for (Node row = section.getFirstChild(); row != null; row = row.getNext()) {
+                    List<TextLine> cells = new ArrayList<>();
+                    for (Node cell = row.getFirstChild(); cell != null; cell = cell.getNext()) {
+                        spans = new ArrayList<>();
+                        visitChildren(cell);
+                        cells.add(new TextLine(Kind.PARAGRAPH, 0, false, spans));
+                        spans = null;
+                    }
+                    rows.add(cells);
+                }
+            }
+            lines.add(TextLine.table(!lines.isEmpty(), rows));
+            blockPending = false;
         }
 
         // --- inlines

@@ -11,7 +11,7 @@ import org.jabref.chatpane.TextSpan.Style;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-// [utest->dsn~message-renderers~2]
+// [utest->dsn~message-renderers~3]
 class MessageRendererTest {
 
     private static final MessageRenderer PLAIN = MessageRenderer.plainText();
@@ -97,5 +97,27 @@ class MessageRendererTest {
         assertThat(text(MARKDOWN.render(""))).containsExactly("");
         assertThat(text(PLAIN.render(""))).containsExactly("");
         assertThat(MARKDOWN.lineCount("a\n\nb")).isEqualTo(MARKDOWN.render("a\n\nb").size());
+    }
+
+    // [utest->dsn~tables~1]
+    @Test
+    void markdownTableIsOneLineOfRowsAndCells() {
+        List<TextLine> lines = MARKDOWN.render("Intro\n\n| Name | Note |\n|---|---|\n| **a** | `b` c |\n\nAfter");
+
+        assertThat(lines).extracting(TextLine::kind).containsExactly(Kind.PARAGRAPH, Kind.TABLE, Kind.PARAGRAPH);
+        assertThat(MARKDOWN.lineCount("| a |\n|---|\n| 1 |")).isEqualTo(1);
+        TextLine table = lines.get(1);
+        assertThat(table.startsBlock()).isTrue();
+        assertThat(lines.get(2).startsBlock()).isTrue();
+        assertThat(table.plainText()).isEmpty();
+        assertThat(table.rows()).extracting(row -> row.stream().map(TextLine::plainText).toList())
+                .containsExactly(List.of("Name", "Note"), List.of("a", "b c"));
+        assertThat(table.rows().get(1).get(0).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.BOLD));
+        assertThat(table.rows().get(1).get(1).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.CODE), Set.of());
+    }
+
+    @Test
+    void pipesInACodeBlockAreNoTable() {
+        assertThat(MARKDOWN.render("```\n| a |\n|---|\n| 1 |\n```")).extracting(TextLine::kind).containsOnly(Kind.CODE_BLOCK);
     }
 }

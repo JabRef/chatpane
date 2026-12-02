@@ -151,6 +151,27 @@
     -fx-font-family: monospace;
 }
 
+/*
+ * Tables (TableGrid): a TextFlow per cell, a thin rule between rows in the
+ * text color, dimmed; the header row bold.
+ */
+.chat-pane .message-table-cell {
+    -fx-padding: 0.167em 0.667em 0.167em 0;
+}
+
+.chat-pane .line-table-header {
+    -fx-font-weight: bold;
+}
+
+.chat-pane .message-table-rule {
+    -fx-background-color: -fx-text-inner-color;
+    -fx-opacity: 0.3;
+}
+
+.chat-pane .message-bubble .message-table-rule {
+    -fx-background-color: -fx-text-background-color;
+}
+
 .chat-pane .span-strikethrough {
     -fx-strikethrough: true;
 }

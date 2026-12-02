@@ -21,6 +21,8 @@ dependencies {
     // MessageRenderer.markdown() (MADR 0011). BSD-2-Clause, real modules, no dependencies.
     implementation(libs.commonmark)
     implementation(libs.commonmark.strikethrough)
+    // Pipe tables, same project and license as commonmark itself.
+    implementation(libs.commonmark.tables)
     // `requires static` in module-info: the annotations are not needed at run
     // time, but consumers compiling against the API should see them (MADR 0006).
     compileOnlyApi(libs.jspecify)

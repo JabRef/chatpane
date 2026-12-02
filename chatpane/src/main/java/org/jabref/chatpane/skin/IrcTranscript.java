@@ -35,14 +35,18 @@ final class IrcTranscript implements TranscriptFormat {
                 .addWithStyleNames(sender, names("message-sender", message, continued))
                 .addSegment(" ");
         List<TranscriptLine> paragraphs = new ArrayList<>();
-        List<TranscriptLine.Link> links = addLine(first, prefixLength(message), lines.getFirst(), message, continued,
-                context.found(message, 0));
+        List<TranscriptLine.Link> links = List.of();
+        if (lines.getFirst().kind() == TextLine.Kind.TABLE) {
+            // A paragraph is text or a table: behind the prefix the table goes into the text, as
+            // wide as it likes.
+            List<String> text = TranscriptSegments.styleNames("message-text", message, continued);
+            first.addInlineNode(() -> new TableGrid(lines.getFirst(), text, context));
+        } else {
+            links = addLine(first, prefixLength(message), lines.getFirst(), message, continued, context.found(message, 0));
+        }
         paragraphs.add(new TranscriptLine(first.build(), links));
         for (int i = 1; i < lines.size(); i++) {
-            TextLine line = lines.get(i);
-            RichParagraph.Builder paragraph = paragraphFor(line, false, context);
-            List<TranscriptLine.Link> lineLinks = addLine(paragraph, 0, line, message, continued, context.found(message, i));
-            paragraphs.add(new TranscriptLine(paragraph.build(), lineLinks));
+            paragraphs.add(TranscriptSegments.built(lines.get(i), i, message, continued, context));
         }
         return paragraphs;
     }
