@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /// The mouse wheel over a bubble's text scrolls the conversation. With `TextArea` bodies it did
 /// not (their inner ScrollPane consumed every wheel event; W2 in docs/workarounds.md, removed): this test
 /// passes without any filter since the bodies are content-high RichTextAreas.
-// [utest->dsn~bubble-view~4]
+// [utest->dsn~bubble-view~5]
 @FxTestApplication(WheelOverBodyUiTest.TestApp.class)
 class WheelOverBodyUiTest {
 
@@ -75,5 +75,33 @@ class WheelOverBodyUiTest {
         settle(pane);
         int after = onFx(() -> ((VirtualFlow<?>) pane.lookup(".virtual-flow")).getFirstVisibleCell().getIndex());
         assertThat(after).as("first visible bubble after one wheel notch down").isGreaterThan(before);
+    }
+
+    /// A notch as Windows reports it — three lines, 40 pixels — scrolls those pixels, not three
+    /// cells (the flow's own reading of "lines").
+    @Test
+    void aWheelNotchInLinesScrollsItsPixels() throws Exception {
+        settle(pane);
+        onFx(() -> {
+            VirtualFlow<?> flow = (VirtualFlow<?>) pane.lookup(".virtual-flow");
+            flow.scrollTo(10);
+            pane.layout();
+            return null;
+        });
+        settle(pane);
+        double[] moved = onFx(() -> {
+            VirtualFlow<?> flow = (VirtualFlow<?>) pane.lookup(".virtual-flow");
+            int index = flow.getFirstVisibleCell().getIndex();
+            double before = flow.getFirstVisibleCell().getLayoutY();
+            Node list = pane.lookup(".chat-pane-list");
+            Bounds bounds = list.localToScreen(list.getBoundsInLocal());
+            flow.getFirstVisibleCell().fireEvent(new ScrollEvent(ScrollEvent.SCROLL, 5, 5, bounds.getCenterX(), bounds.getCenterY(),
+                    false, false, false, false, false, false, 0, -40, 0, -40,
+                    ScrollEvent.HorizontalTextScrollUnits.NONE, 0, ScrollEvent.VerticalTextScrollUnits.LINES, -3, 0,
+                    new PickResult(list, bounds.getCenterX(), bounds.getCenterY())));
+            pane.layout();
+            return new double[] {flow.getCell(index).getLayoutY() - before};
+        });
+        assertThat(moved[0]).as("pixels the conversation moved up").isEqualTo(-40);
     }
 }

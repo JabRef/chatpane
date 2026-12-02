@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **Bubbles: the mouse wheel scrolls smoothly on Windows**: one notch moves the conversation a few lines; it jumped by three bubbles, or more than a third of the view, before.
 - **The bubble list no longer jumps while an answer grows**: with every new word the newest bubble shrank to one line for a frame and grew back, shaking the whole list.
 - **Deleting a message keeps your place**: the conversation no longer jumps to the end; in every layout the messages you look at stay where they are.
 - **Bubbles no longer flicker while an answer grows**: in a short pane the newest bubble was cut off a pulse after every change and jumped back, many times a second; the list now stays at the end until you scroll away.

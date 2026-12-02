@@ -9,6 +9,13 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-02* — **Bubble list: a wheel notch scrolls its pixels (`dsn~bubble-view~5`).**
+Oliver, using the pane for Claude chats in ContextSwitcher on Windows: "Beim Mausrad springt er viele Zeilen, das sollte sanfter gehen."
+Windows reports the wheel in lines; a `VirtualFlow` takes a line for the average visible cell, at least an eighth of the viewport — three lines a notch are three bubbles, or over a third of the view with a tall reply.
+`BubbleFlow` now filters such events and scrolls by the event's pixel delta, what platforms without line units get anyway. Test: `WheelOverBodyUiTest.aWheelNotchInLinesScrollsItsPixels` (red without the filter).
+Not a JavaFX bug (a list of rows wants it), so no W-entry. Not tried on Windows.
+From the same use, not done yet: Markdown tables (the renderer shows their source), block spacing and code font size are not settable from CSS (a `-fx-font-size` on `.line-code-block` makes a bubble measure narrower than it draws).
+
 *2026-10-05* — **Bubble list jitter while an answer grows; delete keeps the place.**
 Carl: "still a bug: when adding a new text in bubble mode the scroll jumps crazy", then "and when i delete a message, the scroll bar jumps to bottom".
 Growth: the end stayed pinned (the earlier fix held), but a frame-by-frame probe showed the newest bubble at 26 px for one frame after every word, then its real 66 px — the list jumped by the difference each time.

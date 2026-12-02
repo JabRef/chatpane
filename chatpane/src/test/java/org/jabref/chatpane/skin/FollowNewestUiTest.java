@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.within;
 /// user has text selected — the transcript kept a selection from the start, the bubbles jumped to
 /// the end regardless until the views were split (review finding S2).
 // [utest->dsn~conversation-views~5]
-// [utest->dsn~bubble-view~4]
+// [utest->dsn~bubble-view~5]
 // [utest->dsn~bubble-text~2]
 // [utest->dsn~transcript-model~5]
 // [utest->dsn~transcript-view~6]
