@@ -31,8 +31,8 @@ public interface MessageRenderer {
         return PlainTextRenderer.INSTANCE;
     }
 
-    /// CommonMark with strikethrough (`~~…~~`): headings, emphasis, inline and block code, links,
-    /// bullet and numbered lists, block quotes; HTML is shown as text, not interpreted. A single
+    /// CommonMark with strikethrough (`~~…~~`) and tables: headings, emphasis, inline and block code,
+    /// links, bullet and numbered lists, block quotes, pipe tables; HTML is shown as text, not interpreted. A single
     /// line break stays a line break, as chat users expect.
     static MessageRenderer markdown() {
         return MarkdownRenderer.INSTANCE;

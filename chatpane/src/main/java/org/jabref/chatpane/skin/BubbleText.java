@@ -48,9 +48,12 @@ final class BubbleText extends RichTextArea {
         LinkInteraction.install(this, context);
         MessageMenu.install(this, context, _ -> message);
 
-        // Workaround W5 (docs/workarounds.md): one Text per span with the span's style names, so
+        // Workaround W5 (docs/workarounds.md): one Text per span (and a grid per table) with the span's style names, so
         // the stylesheet gives it the font the area's own text gets; never shown, never laid out.
         for (TextLine line : lines) {
+            if (line.kind() == TextLine.Kind.TABLE) {
+                measure.getChildren().add(new TableGrid(line, List.of("message-text"), context));
+            }
             for (TextSpan span : line.spans()) {
                 Text text = new Text(span.text());
                 text.getStyleClass().add("message-text");
@@ -89,6 +92,9 @@ final class BubbleText extends RichTextArea {
         int text = 0;
         for (TextLine line : lines) {
             double width = indent(line);
+            if (line.kind() == TextLine.Kind.TABLE) {
+                width += measure.getChildren().get(text++).prefWidth(-1);
+            }
             for (int i = 0; i < line.spans().size(); i++, text++) {
                 width += measure.getChildren().get(text).getLayoutBounds().getWidth();
             }

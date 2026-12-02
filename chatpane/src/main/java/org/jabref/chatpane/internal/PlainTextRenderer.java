@@ -7,7 +7,7 @@ import org.jabref.chatpane.MessageRenderer;
 import org.jabref.chatpane.TextLine;
 
 /// [MessageRenderer#plainText()]: one plain line per line of the text.
-// [impl->dsn~message-renderers~2]
+// [impl->dsn~message-renderers~3]
 public final class PlainTextRenderer implements MessageRenderer {
 
     public static final PlainTextRenderer INSTANCE = new PlainTextRenderer();

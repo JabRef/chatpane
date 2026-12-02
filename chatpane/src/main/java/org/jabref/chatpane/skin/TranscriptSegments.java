@@ -17,7 +17,7 @@ import org.jabref.chatpane.TextSpan;
 /// `error`, `continued` for a message that continues its group — the states a bubble cell shows as
 /// pseudo-classes — and, for
 /// rendered text, the line's kind (`line-paragraph`, `line-heading` plus `line-heading-2`,
-/// `line-quote`, `line-list-item`, `line-code-block`) and the span's styles (`span-bold`,
+/// `line-quote`, `line-list-item`, `line-code-block`, `line-table`) and the span's styles (`span-bold`,
 /// `span-italic`, `span-code`, `span-strikethrough`, `span-link`) — in highlighted code also the
 /// token's type (`token-string`, …).
 /// Find matches are highlights under the text, named `find-match` (plus `find-current`).
@@ -59,6 +59,19 @@ final class TranscriptSegments {
             attributes.setSpaceLeft(INDENT * line.level());
         }
         return RichParagraph.builder().setParagraphAttributes(attributes.build());
+    }
+
+    /// The paragraph of rendered line `index` of `message` when nothing stands before it on its
+    /// line: its text, or the table it is ([TableGrid]).
+    static TranscriptLine built(TextLine line, int index, ChatMessage message, boolean continued, RenderContext context) {
+        if (line.kind() == TextLine.Kind.TABLE) {
+            // [impl->dsn~tables~1]
+            List<String> names = styleNames("message-text", message, continued);
+            return new TranscriptLine(new TableParagraph(line, () -> new TableGrid(line, names, context)), List.of());
+        }
+        RichParagraph.Builder paragraph = paragraphFor(line, false, context);
+        List<TranscriptLine.Link> links = addLine(paragraph, 0, line, message, continued, context.found(message, index));
+        return new TranscriptLine(paragraph.build(), links);
     }
 
     /// Adds the spans of `line` to `paragraph`, which already holds `offset` characters (an IRC
