@@ -346,6 +346,40 @@ class FollowNewestUiTest {
         }
     }
 
+    /// The end is the end of the text, not the last paragraph, which may be taller than the pane.
+    // [utest->dsn~block-gaps~2]
+    @Test
+    void transcriptKeepsPlaceInsideALongLastParagraphWhenAGapChanges() throws Exception {
+        onFx(() -> {
+            pane.setMessageLayout(MessageLayout.IRC);
+            pane.getMessages().setAll(new ChatMessage("ai", IntStream.range(0, 1500).mapToObj(i -> "word" + i)
+                    .collect(java.util.stream.Collectors.joining(" ")), T0, INCOMING));
+            return null;
+        });
+        settle(pane);
+        RichTextArea transcript = onFx(() -> (RichTextArea) pane.lookup(".chat-pane-transcript"));
+        onFx(() -> {
+            wheel(transcript, 200);
+            pane.layout();
+            wheel(transcript, -10);
+            return null;
+        });
+        settle(pane);
+        TextPos before = onFx(() -> topPosition(transcript));
+        assertThat(before.offset()).as("partway through").isBetween(1, 5000);
+        try {
+            setGaps(20);
+            assertThat(onFx(() -> topPosition(transcript))).isEqualTo(before);
+        } finally {
+            resetGaps();
+        }
+    }
+
+    private static TextPos topPosition(RichTextArea transcript) {
+        var corner = transcript.localToScreen(20, 20);
+        return transcript.getTextPosition(corner.getX(), corner.getY());
+    }
+
     /// The topmost message text the transcript shows, and how far it lies from the area's top edge.
     private static Map.Entry<String, Double> topLine(RichTextArea transcript) throws Exception {
         settle(pane);
