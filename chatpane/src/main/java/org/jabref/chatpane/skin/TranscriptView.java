@@ -134,12 +134,19 @@ final class TranscriptView implements ConversationView {
         }
     }
 
-    /// Whether the last paragraph is in view: the one at the bottom edge (the scroll bar's value is
-    /// an estimate).
+    /// Whether the end of the document is in view: the text at the bottom right corner is its last
+    /// (the scroll bar's value is an estimate, and the last paragraph may be taller than the view).
     private boolean atEnd() {
-        @Nullable Point2D bottom = area.localToScreen(area.getWidth() / 2, area.getHeight() - 1);
-        @Nullable TextPos pos = bottom == null ? null : area.getTextPosition(bottom.getX(), bottom.getY());
-        return pos != null && pos.index() == area.getModel().size() - 1;
+        @Nullable Point2D corner = area.localToScreen(area.getWidth() - 1, area.getHeight() - 1);
+        @Nullable TextPos pos = corner == null ? null : area.getTextPosition(corner.getX(), corner.getY());
+        if (pos == null) {
+            return false;
+        }
+        StyledTextModel model = area.getModel();
+        int last = model.size() - 1;
+        // A table has no text positions, so its paragraph counts as a whole.
+        return pos.compareTo(model.getDocumentEnd()) >= 0
+                || pos.index() == last && model.getParagraph(last).getParagraphRegion() != null;
     }
 
     /// The built paragraphs carry the highlights: build them again, then draw them again.
