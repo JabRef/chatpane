@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Message actions**: `ChatPane.getMessageActions()` — each action in the message's context menu (every layout) and as buttons next to the message under the pointer (beside a bubble, at the right of a transcript line), limited to the messages it fits (`onlyFor`).
 - **Message actions**: `ChatPane.getMessageActions()` — each action in the message's context menu (every layout) and as a button next to a bubble under the pointer, limited to the messages it fits. Like a `MenuItem`, an action has properties (`text`, `graphic`, `disable`, `visible`, style classes) that its menu items and buttons follow while shown.
 - **Message status** `SENT`, `PENDING`, `ERROR` (`ChatMessage.Status`), shown without colors of its own and exposed to CSS.
+- **Markdown tables**: a pipe table is laid out in columns in every layout, cells wrapping where it is wider than its bubble or the pane; a selection across it copies its rows with tabs between the cells. An own renderer builds one with `TextLine.table(…)`.
 - **Space between blocks is settable**: `-cp-block-gap` and `-cp-heading-gap` (or `ChatPane.setBlockGap`/`setHeadingGap`) set the space above a paragraph, list or code block and above a heading inside a message.
 - **Live updates**: replacing a message updates it in place — a generated answer can grow while the user reads and selects.
 - **Full date and time** as a tooltip on a bubble's time.

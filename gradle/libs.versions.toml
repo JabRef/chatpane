@@ -13,6 +13,7 @@ assertj = "3.27.7"
 [libraries]
 javafx-controls = { module = "org.openjfx:javafx-controls", version.ref = "javafx" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
+commonmark-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
 commonmark-strikethrough = { module = "org.commonmark:commonmark-ext-gfm-strikethrough", version.ref = "commonmark" }
 jfx-incubator-richtext = { module = "org.openjfx:jfx-incubator-richtext", version.ref = "javafx" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }

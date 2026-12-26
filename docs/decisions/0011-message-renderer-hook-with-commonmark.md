@@ -34,7 +34,7 @@ Chosen options: **the renderer hook with the library's own model, commonmark-jav
 
 * The hook keeps the API free of incubator types (MADR 0010) and of any parser: an application can plug in a renderer on the parser it already has — JabRef could keep flexmark — and both views consume the same `TextLine`s, so a message reads alike in every layout.
   A second hook, `linkHandler`, opens links: the library does not know how an application opens a URL.
-* commonmark-java ships real `module-info`s (`org.commonmark`, `org.commonmark.ext.gfm.strikethrough`), is BSD-2 and has no dependencies.
+* commonmark-java ships real `module-info`s (`org.commonmark`, `org.commonmark.ext.gfm.strikethrough`, `org.commonmark.ext.gfm.tables`), is BSD-2 and has no dependencies.
   flexmark 0.64 has neither `module-info` nor `Automatic-Module-Name` — only file-name-derived automatic module names, which `-Werror` and a library's consumers should not have to rely on.
 * What is salvaged from `MarkdownTextFlow` (MIT, JabRef `b91795ad59`): its coverage and look — headings, emphasis, inline and block code, links, `•` bullets and numbered lists with nesting, block quotes, HTML as literal text, spacing between blocks — re-cut as a commonmark visitor that emits lines.
   Not salvaged: the flexmark visitor itself, its DI wiring, and copy-as-Markdown (reconstructing the source on *Copy*; a candidate for later).

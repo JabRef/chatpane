@@ -11,7 +11,7 @@ import org.jabref.chatpane.TextSpan.Style;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-// [utest->dsn~message-renderers~2]
+// [utest->dsn~message-renderers~3]
 class MessageRendererTest {
 
     private static final MessageRenderer PLAIN = MessageRenderer.plainText();
@@ -97,5 +97,44 @@ class MessageRendererTest {
         assertThat(text(MARKDOWN.render(""))).containsExactly("");
         assertThat(text(PLAIN.render(""))).containsExactly("");
         assertThat(MARKDOWN.lineCount("a\n\nb")).isEqualTo(MARKDOWN.render("a\n\nb").size());
+    }
+
+    // [utest->dsn~tables~2]
+    @Test
+    void markdownTableIsOneLineOfRowsAndCells() {
+        List<TextLine> lines = MARKDOWN.render("Intro\n\n| Name | Note |\n|---|---|\n| **a** | `b` c |\n\nAfter");
+
+        assertThat(lines).extracting(TextLine::kind).containsExactly(Kind.PARAGRAPH, Kind.TABLE, Kind.PARAGRAPH);
+        assertThat(MARKDOWN.lineCount("| a |\n|---|\n| 1 |")).isEqualTo(1);
+        TextLine table = lines.get(1);
+        assertThat(table.startsBlock()).isTrue();
+        assertThat(lines.get(2).startsBlock()).isTrue();
+        assertThat(table.plainText()).isEmpty();
+        assertThat(table.rows()).extracting(row -> row.stream().map(TextLine::plainText).toList())
+                .containsExactly(List.of("Name", "Note"), List.of("a", "b c"));
+        assertThat(table.rows().get(1).get(0).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.BOLD));
+        assertThat(table.rows().get(1).get(1).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.CODE), Set.of());
+    }
+
+    // [utest->dsn~tables~2]
+    @Test
+    void aTableInAListItemOrQuoteIsIndentedAndTheItemKeepsItsMarker() {
+        List<TextLine> item = MessageRenderer.markdown().render("- | a |\n  |---|\n  | 1 |\n\n  after\n- next");
+        assertThat(item).extracting(TextLine::kind)
+                .containsExactly(Kind.LIST_ITEM, Kind.TABLE, Kind.LIST_ITEM, Kind.LIST_ITEM);
+        assertThat(item).extracting(TextLine::level).containsExactly(1, 1, 1, 1);
+        assertThat(item).extracting(TextLine::plainText).containsExactly("• ", "", "after", "• next");
+
+        assertThat(MessageRenderer.markdown().render("- | a |\n  |---|\n  | 1 |")).extracting(TextLine::kind)
+                .containsExactly(Kind.LIST_ITEM, Kind.TABLE);
+
+        List<TextLine> quote = MessageRenderer.markdown().render("> said\n>\n> | a |\n> |---|\n> | 1 |");
+        assertThat(quote).extracting(TextLine::level).containsExactly(1, 1);
+        assertThat(quote.getLast().kind()).isEqualTo(Kind.TABLE);
+    }
+
+    @Test
+    void pipesInACodeBlockAreNoTable() {
+        assertThat(MARKDOWN.render("```\n| a |\n|---|\n| 1 |\n```")).extracting(TextLine::kind).containsOnly(Kind.CODE_BLOCK);
     }
 }

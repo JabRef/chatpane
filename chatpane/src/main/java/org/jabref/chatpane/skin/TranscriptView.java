@@ -139,7 +139,14 @@ final class TranscriptView implements ConversationView {
     private boolean atEnd() {
         @Nullable Point2D corner = area.localToScreen(area.getWidth() - 1, area.getHeight() - 1);
         @Nullable TextPos pos = corner == null ? null : area.getTextPosition(corner.getX(), corner.getY());
-        return pos != null && pos.compareTo(area.getModel().getDocumentEnd()) >= 0;
+        if (pos == null) {
+            return false;
+        }
+        StyledTextModel model = area.getModel();
+        int last = model.size() - 1;
+        // A table has no text positions, so its paragraph counts as a whole.
+        return pos.compareTo(model.getDocumentEnd()) >= 0
+                || pos.index() == last && model.getParagraph(last).getParagraphRegion() != null;
     }
 
     /// The built paragraphs carry the highlights: build them again, then draw them again.
