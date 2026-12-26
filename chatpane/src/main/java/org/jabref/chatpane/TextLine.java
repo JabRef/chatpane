@@ -10,7 +10,8 @@ import java.util.stream.Collectors;
 ///
 /// @param kind        what the line is; the rendered text carries it as a CSS style name `line-<name>`
 /// @param level       heading level (1–6) for [Kind#HEADING], nesting depth (1 = outermost) for
-///                    [Kind#LIST_ITEM] and [Kind#QUOTE], 0 otherwise; nesting indents the line
+///                    [Kind#LIST_ITEM], [Kind#QUOTE] and a [Kind#TABLE] in one, 0 otherwise;
+///                    nesting indents the line
 /// @param startsBlock whether the line starts a new block after an earlier one (a paragraph after a
 ///                    list, …); such a line gets a little space above it
 /// @param spans       the text, run by run; empty for an empty line and for a [Kind#TABLE]
@@ -51,7 +52,13 @@ public record TextLine(Kind kind, int level, boolean startsBlock, List<TextSpan>
     /// A table of `rows`, the header row first; each row its cells (see [#plain(String)] for a
     /// cell of unstyled text).
     public static TextLine table(boolean startsBlock, List<List<TextLine>> rows) {
-        return new TextLine(Kind.TABLE, 0, startsBlock, List.of(), rows);
+        return table(0, startsBlock, rows);
+    }
+
+    /// A table inside a list item or a quote, indented by the nesting depth `level` like the lines
+    /// around it.
+    public static TextLine table(int level, boolean startsBlock, List<List<TextLine>> rows) {
+        return new TextLine(Kind.TABLE, level, startsBlock, List.of(), rows);
     }
 
     /// A plain paragraph line of one unstyled span (none if `text` is empty).

@@ -9,6 +9,11 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-26* — **Tables: Qodo's findings (`dsn~tables~2`).**
+A table that starts an IRC message shares a paragraph region with the prefix, so it wraps and copies; before, it was an inline node of its full width and without text.
+A table in a list item or a quote is indented, and an item that starts with one keeps its bullet, on a line above the table.
+A double click on a link in a cell opens it once.
+
 *2026-12-02* — **Markdown tables (`dsn~tables~1`).**
 Oliver, same use: "Markdown tables" showed as their source; ContextSwitcher had turned them into monospace lines ("Tabellen monospace klingt seltsam - aber geht mit library nicht anders?") — he chose a real grid over tab stops, because Claude's tables have long cells.
 A table is one `TextLine` (`Kind.TABLE`, `rows`), `markdown()` builds it with commonmark's tables extension; `TableGrid` lays it out (columns as wide as their cells, the widest give way first, cells wrap), `TableParagraph` hands it to the area as a paragraph region.

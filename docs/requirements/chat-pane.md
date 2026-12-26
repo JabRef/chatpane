@@ -210,7 +210,7 @@ Needs: impl, utest
 ### Message renderers
 `dsn~message-renderers~3`
 
-`MessageRenderer` (public, functional) turns a text into `TextLine`s — a `Kind` (`PARAGRAPH`, `HEADING`, `QUOTE`, `LIST_ITEM`, `CODE_BLOCK`, `TABLE`), a level (heading level, nesting depth), whether it starts a block, and `TextSpan`s (text, `Style`s `BOLD`/`ITALIC`/`CODE`/`STRIKETHROUGH`, an optional link target, an optional code token type — a three-part constructor leaves it out), and for a `TABLE` its rows (`dsn~tables~1`; a four-part constructor leaves them out); `lineCount` defaults to `render(text).size()`.
+`MessageRenderer` (public, functional) turns a text into `TextLine`s — a `Kind` (`PARAGRAPH`, `HEADING`, `QUOTE`, `LIST_ITEM`, `CODE_BLOCK`, `TABLE`), a level (heading level, nesting depth), whether it starts a block, and `TextSpan`s (text, `Style`s `BOLD`/`ITALIC`/`CODE`/`STRIKETHROUGH`, an optional link target, an optional code token type — a three-part constructor leaves it out), and for a `TABLE` its rows (`dsn~tables~2`; a four-part constructor leaves them out); `lineCount` defaults to `render(text).size()`.
 `plainText()` is one plain line per line of the text, with a counting `lineCount`.
 `markdown()` is commonmark-java with the GFM strikethrough and tables extensions (MADR 0011), walked by a visitor after JabRef's `MarkdownTextFlow`: `•` bullets and numbered markers as the first span of an item, nesting as the level, fenced and indented code as `CODE_BLOCK` lines, HTML as literal text, images as `[alt]` linked to their source; a single line break stays a line break.
 `markdown(highlighter)` is the same with highlighted code (`dsn~code-highlighting~1`).
@@ -236,7 +236,7 @@ Covers:
 Needs: impl, utest
 
 ### Tables
-`dsn~tables~1`
+`dsn~tables~2`
 
 A table is one `TextLine` of kind `TABLE` whose `rows` hold the cells, the header row first, each cell a line of which the spans count (`TextLine.table`); `markdown()` builds it from a GFM pipe table, so `lineCount` stays one per table.
 One line, not one per row: the columns of all rows are laid out together.
@@ -244,9 +244,10 @@ One line, not one per row: the columns of all rows are laid out together.
 A column is as wide as its widest cell; in less space the narrow columns keep their width and the wide ones share the rest equally (`TableGrid.fit`), their cells wrapping — so a table is never wider than the transcript or its bubble.
 The formats (`TranscriptSegments.built`) give the area a `TableParagraph`: a `RichParagraph` with a paragraph region, which the area draws as that region alone, and with the table's text as its one segment — a row per line, tabs between cells — which is what a selection across the table copies.
 Nothing inside a table can be selected, and find does not look into it (`TextLine.plainText` of a table is empty): the area has no characters to place a selection or a highlight on (`docs/upstream.md`, F5).
-In `IRC`, a table that is a message's first line follows the `time <sender> ` prefix as an inline node, at its full width.
+In `IRC`, a message that starts with a table shows the `time <sender> ` prefix beside the table in the same paragraph region (`IrcTranscript.prefixedTable`), and copies as prefix and rows; the prefix cannot be selected by itself there.
 `BubbleText` measures a table with a second grid among its measuring texts, so a small table makes a small bubble.
-No alignment of columns, no table inside a list item's indentation.
+Inside a list item or a quote the table has their `level` and is indented like the lines around it; the bullet or number of an item that starts with a table stands on a line of its own above it.
+No alignment of columns.
 
 Covers:
 - req~rich-text~1
