@@ -9,6 +9,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
 
 import jfx.incubator.scene.control.richtext.RichTextArea;
+import jfx.incubator.scene.control.richtext.skin.RichTextAreaSkin;
 
 import org.jabref.chatpane.ChatMessage;
 import org.jabref.chatpane.TextLine;
@@ -71,6 +72,16 @@ final class BubbleText extends RichTextArea {
         }
         measure.setManaged(false);
         measure.setVisible(false);
+    }
+
+    /// Builds the paragraphs again, with the pane's gaps of now.
+    // [impl->dsn~block-gaps~2]
+    void respace() {
+        ((TranscriptModel) getModel()).forgetBuilt();
+        if (getSkin() instanceof RichTextAreaSkin skin) {
+            skin.refreshLayout();
+        }
+        requestLayout();
     }
 
     /// The measuring texts; the cell puts them next to the body, inside the bubble, where the

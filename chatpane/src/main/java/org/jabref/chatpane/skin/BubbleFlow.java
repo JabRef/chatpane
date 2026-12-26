@@ -91,6 +91,11 @@ final class BubbleFlow extends VirtualFlow<ListCell<ChatMessage>> {
         requestLayout();
     }
 
+    /// Keeps the top message where it is while the messages change their heights, as [#removing].
+    void keepTop() {
+        removing(getCellCount(), 0);
+    }
+
     @Override
     protected void layoutChildren() {
         inLayout = true;

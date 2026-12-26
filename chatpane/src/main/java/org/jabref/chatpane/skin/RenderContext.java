@@ -73,7 +73,7 @@ final class RenderContext {
 
     /// The space above `line` when it starts a block inside a message: the pane's heading gap for
     /// a heading, its block gap otherwise.
-    // [impl->dsn~block-gaps~1]
+    // [impl->dsn~block-gaps~2]
     double gapAbove(TextLine line) {
         return (line.kind() == TextLine.Kind.HEADING ? headingGap : blockGap).getAsDouble();
     }

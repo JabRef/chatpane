@@ -75,7 +75,7 @@ class ChatPaneUiTest {
         assertThat(styled).isEqualTo(MessageLayout.IRC);
     }
 
-    // [utest->dsn~block-gaps~1]
+    // [utest->dsn~block-gaps~2]
     @Test
     void blockGapsAreSettableFromCssInEm() throws Exception {
         double[] gaps = onFx(() -> {

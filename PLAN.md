@@ -16,6 +16,10 @@ Found on the way: a `RichParagraph` subclass may have a region *and* segments �
 Limits, both for want of characters in a region paragraph (F5 in `docs/upstream.md`): no selection inside a table, find does not look into it. No column alignment yet.
 Looked at in a headless snapshot of all three layouts, not on Windows.
 
+*2026-12-26* — **A gap change keeps the reader's place (`dsn~block-gaps~2`).**
+Qodo on the pull request: a change of a gap re-rendered the view, which follows to the end; with gaps in `em` that is every zoom step.
+`ConversationView.respace` lays the text out again in place: the bodies and the transcript forget their built paragraphs, `BubbleFlow.keepTop` holds the top message, and a transcript at its end stays there (asked by position, as the area's scroll bar only estimates).
+
 *2026-12-02* — **Block gaps are styleable (`dsn~block-gaps~1`).**
 From the same use in ContextSwitcher: "So richtig hübsch ist das noch nicht? … Abstände" — a long Markdown answer read cramped, and the application could only fake air with empty lines.
 `ChatPane.blockGap` and `headingGap` (`-cp-block-gap`, `-cp-heading-gap`, sizes, default 3 px as before) replace the constant; the formats ask `RenderContext.gapAbove`, the skin re-renders on a change.
