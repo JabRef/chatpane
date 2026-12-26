@@ -180,6 +180,38 @@ class TablesUiTest {
         }
     }
 
+    // [utest->dsn~block-gaps~2]
+    @Test
+    void aTranscriptEndingInATableStaysAtItsEndWhenAGapChanges() throws Exception {
+        List<ChatMessage> before = onFx(() -> List.copyOf(pane.getMessages()));
+        try {
+            onFx(() -> {
+                List<ChatMessage> many = new ArrayList<>();
+                for (int i = 0; i < 20; i++) {
+                    many.add(new ChatMessage("bob", "one\n\n## two\n\n| a |\n|---|\n| last" + i + " |",
+                            T0.plusSeconds(600L * i), INCOMING));
+                }
+                pane.getMessages().setAll(many);
+                return null;
+            });
+            show(MessageLayout.MODERN);
+            onFx(() -> {
+                pane.setBlockGap(20);
+                return null;
+            });
+            settle(pane);
+            assertThat(onFx(() -> {
+                Region table = tables().getLast();
+                return text(table, "last19").localToScene(0, 0).getY() < pane.getHeight();
+            })).isTrue();
+        } finally {
+            onFx(() -> {
+                pane.setBlockGap(ChatPane.DEFAULT_BLOCK_GAP);
+                return pane.getMessages().setAll(before);
+            });
+        }
+    }
+
     @Test
     void aSelectionAcrossATableCopiesItsRowsWithTabs() throws Exception {
         show(MessageLayout.MODERN);
