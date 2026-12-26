@@ -14,7 +14,7 @@ import static org.jabref.chatpane.skin.TranscriptSegments.paragraphFor;
 
 /// [org.jabref.chatpane.MessageLayout#MODERN]: a header `sender  time` above each group,
 /// then the rendered lines of the message, one paragraph each ([BodyFormat]).
-// [impl->dsn~transcript-paragraphs~5]
+// [impl->dsn~transcript-paragraphs~6]
 final class ModernTranscript implements TranscriptFormat {
 
     private final RenderContext context;
@@ -29,7 +29,7 @@ final class ModernTranscript implements TranscriptFormat {
     public List<TranscriptLine> paragraphs(ChatMessage message, boolean continued) {
         List<TranscriptLine> paragraphs = new ArrayList<>();
         if (!continued) {
-            RichParagraph header = paragraphFor(TextLine.plain(""), true)
+            RichParagraph header = paragraphFor(TextLine.plain(""), true, context)
                     .addWithStyleNames(message.sender(), names("message-sender", message, false))
                     .addSegment("  ")
                     .addWithStyleNames(context.time(message.sentAt()), names("message-time", message, false))

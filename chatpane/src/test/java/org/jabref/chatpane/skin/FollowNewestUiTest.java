@@ -26,6 +26,7 @@ import org.jabref.chatpane.ChatMessage;
 import org.jabref.chatpane.ChatPane;
 import org.jabref.chatpane.FxTestApplication;
 import org.jabref.chatpane.MessageLayout;
+import org.jabref.chatpane.MessageRenderer;
 
 import static org.jabref.chatpane.ChatMessage.Direction.INCOMING;
 import static org.jabref.chatpane.FxThread.onFx;
@@ -248,6 +249,135 @@ class FollowNewestUiTest {
         int before = lastVisibleBubble();
         append();
         assertThat(lastVisibleBubble()).isEqualTo(before);
+    }
+
+    /// Messages of several blocks, whose height depends on the gap.
+    private static void fillWithBlocks(MessageLayout layout) throws Exception {
+        fill(layout);
+        onFx(() -> {
+            pane.setMessageRenderer(MessageRenderer.markdown());
+            pane.getMessages().replaceAll(message -> message.withText(message.text() + "\n\nmore\n\n## and more"));
+            return null;
+        });
+        settle(pane);
+    }
+
+    private static void setGaps(double gap) throws Exception {
+        onFx(() -> {
+            pane.setBlockGap(gap);
+            pane.setHeadingGap(2 * gap);
+            return null;
+        });
+        settle(pane);
+    }
+
+    private static void resetGaps() throws Exception {
+        setGaps(ChatPane.DEFAULT_BLOCK_GAP);
+        onFx(() -> {
+            pane.setMessageRenderer(MessageRenderer.plainText());
+            return null;
+        });
+    }
+
+    /// With gaps in `em`, zooming the font changes them: the reader stays where they are.
+    // [utest->dsn~block-gaps~2]
+    @Test
+    void bubblesKeepPlaceAndSelectionWhenAGapChanges() throws Exception {
+        fillWithBlocks(MessageLayout.BUBBLES);
+        try {
+            setGaps(10);
+            assertThat(newestBubbleCutOff()).as("at the end").isCloseTo(0, within(1.0));
+
+            BubbleText body = onFx(() -> {
+                VirtualFlow<?> flow = (VirtualFlow<?>) pane.lookup(".virtual-flow");
+                flow.scrollTo(5);
+                pane.layout();
+                BubbleText top = (BubbleText) flow.getCell(5).lookup(".message-body");
+                top.requestFocus();
+                top.selectAll();
+                return top;
+            });
+            var before = topBubble();
+            double height = onFx(body::getHeight);
+            setGaps(20);
+            var after = topBubble();
+            assertThat(after.getKey()).isSameAs(before.getKey());
+            assertThat(after.getValue()).isCloseTo(before.getValue(), within(1.0));
+            assertThat(onFx(body::getHeight)).as("a gap and a heading gap wider").isCloseTo(height + 30, within(1.0));
+            assertThat(onFx(() -> body.getScene() != null && !body.getSelection().isCollapsed())).as("selection kept").isTrue();
+        } finally {
+            resetGaps();
+        }
+    }
+
+    // [utest->dsn~block-gaps~2]
+    @Test
+    void transcriptKeepsPlaceAndSelectionWhenAGapChanges() throws Exception {
+        fillWithBlocks(MessageLayout.IRC);
+        RichTextArea transcript = onFx(() -> (RichTextArea) pane.lookup(".chat-pane-transcript"));
+        try {
+            setGaps(20);
+            assertThat(onFx(() -> {
+                List<Text> texts = new ArrayList<>();
+                collectTexts(transcript, texts);
+                return texts.stream().filter(text -> text.getText().equals("Message 39"))
+                        .anyMatch(text -> transcript.localToScene(transcript.getLayoutBounds())
+                                .contains(text.localToScene(text.getLayoutBounds())));
+            })).as("still at the end").isTrue();
+
+            onFx(() -> {
+                wheel(transcript, 200);
+                pane.layout();
+                wheel(transcript, -10);
+                return null;
+            });
+            var before = topLine(transcript);
+            setGaps(10);
+            assertThat(topLine(transcript).getKey()).as("same message on top").isEqualTo(before.getKey());
+
+            onFx(() -> {
+                transcript.select(TextPos.ofLeading(3, 0), TextPos.ofLeading(3, 4));
+                return null;
+            });
+            setGaps(20);
+            assertThat(onFx(() -> transcript.getSelection().getMax())).isEqualTo(TextPos.ofLeading(3, 4));
+        } finally {
+            resetGaps();
+        }
+    }
+
+    /// The end is the end of the text, not the last paragraph, which may be taller than the pane.
+    // [utest->dsn~block-gaps~2]
+    @Test
+    void transcriptKeepsPlaceInsideALongLastParagraphWhenAGapChanges() throws Exception {
+        onFx(() -> {
+            pane.setMessageLayout(MessageLayout.IRC);
+            pane.getMessages().setAll(new ChatMessage("ai", IntStream.range(0, 1500).mapToObj(i -> "word" + i)
+                    .collect(java.util.stream.Collectors.joining(" ")), T0, INCOMING));
+            return null;
+        });
+        settle(pane);
+        RichTextArea transcript = onFx(() -> (RichTextArea) pane.lookup(".chat-pane-transcript"));
+        onFx(() -> {
+            wheel(transcript, 200);
+            pane.layout();
+            wheel(transcript, -10);
+            return null;
+        });
+        settle(pane);
+        TextPos before = onFx(() -> topPosition(transcript));
+        assertThat(before.offset()).as("partway through").isBetween(1, 5000);
+        try {
+            setGaps(20);
+            assertThat(onFx(() -> topPosition(transcript))).isEqualTo(before);
+        } finally {
+            resetGaps();
+        }
+    }
+
+    private static TextPos topPosition(RichTextArea transcript) {
+        var corner = transcript.localToScreen(20, 20);
+        return transcript.getTextPosition(corner.getX(), corner.getY());
     }
 
     /// The topmost message text the transcript shows, and how far it lies from the area's top edge.

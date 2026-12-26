@@ -14,7 +14,7 @@ import static org.jabref.chatpane.skin.TranscriptSegments.paragraphFor;
 
 /// The rendered lines of a message and nothing else: the body of a bubble ([BubbleText]) and of a
 /// modern entry ([ModernTranscript]) — one format for both, so a message reads the same in either.
-// [impl->dsn~transcript-paragraphs~5]
+// [impl->dsn~transcript-paragraphs~6]
 final class BodyFormat implements TranscriptFormat {
 
     private final RenderContext context;
@@ -29,7 +29,7 @@ final class BodyFormat implements TranscriptFormat {
         List<TextLine> lines = context.lines(message);
         for (int i = 0; i < lines.size(); i++) {
             TextLine line = lines.get(i);
-            RichParagraph.Builder paragraph = paragraphFor(line, false);
+            RichParagraph.Builder paragraph = paragraphFor(line, false, context);
             List<TranscriptLine.Link> links = addLine(paragraph, 0, line, message, continued, context.found(message, i));
             paragraphs.add(new TranscriptLine(paragraph.build(), links));
         }
