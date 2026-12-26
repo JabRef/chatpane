@@ -101,6 +101,14 @@ final class BubbleView implements ConversationView {
         list.refresh();
     }
 
+    /// Has the bodies lay out again instead of building the cells anew, which would lose a selection.
+    // [impl->dsn~block-gaps~2]
+    @Override
+    public void respace() {
+        skin.flow().keepTop();
+        list.lookupAll(".message-body").forEach(body -> ((BubbleText) body).respace());
+    }
+
     /// Every bubble body builds its paragraphs, highlights included, when its cell is built.
     // [impl->dsn~find-highlights~1]
     @Override

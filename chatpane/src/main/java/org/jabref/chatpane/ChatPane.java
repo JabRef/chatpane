@@ -182,9 +182,9 @@ public class ChatPane extends Control {
     }
 
     /// The space above a line that starts a new block inside a message ([TextLine#startsBlock()]:
-    /// a paragraph after a list, …), in pixels; a change re-renders the shown view.
+    /// a paragraph after a list, …), in pixels; a change keeps the scroll position and the selection.
     /// CSS: `-cp-block-gap: <size>`, e.g. `0.5em`.
-    // [impl->dsn~block-gaps~1]
+    // [impl->dsn~block-gaps~2]
     public final DoubleProperty blockGapProperty() {
         return blockGap;
     }
@@ -199,7 +199,7 @@ public class ChatPane extends Control {
 
     /// The space above a heading that starts a new block, in place of [#blockGapProperty()], so
     /// headings can stand clearer of what is above them. CSS: `-cp-heading-gap: <size>`.
-    // [impl->dsn~block-gaps~1]
+    // [impl->dsn~block-gaps~2]
     public final DoubleProperty headingGapProperty() {
         return headingGap;
     }

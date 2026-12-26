@@ -99,7 +99,7 @@ class MessageRendererTest {
         assertThat(MARKDOWN.lineCount("a\n\nb")).isEqualTo(MARKDOWN.render("a\n\nb").size());
     }
 
-    // [utest->dsn~tables~1]
+    // [utest->dsn~tables~2]
     @Test
     void markdownTableIsOneLineOfRowsAndCells() {
         List<TextLine> lines = MARKDOWN.render("Intro\n\n| Name | Note |\n|---|---|\n| **a** | `b` c |\n\nAfter");
@@ -114,6 +114,23 @@ class MessageRendererTest {
                 .containsExactly(List.of("Name", "Note"), List.of("a", "b c"));
         assertThat(table.rows().get(1).get(0).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.BOLD));
         assertThat(table.rows().get(1).get(1).spans()).extracting(TextSpan::styles).containsExactly(Set.of(Style.CODE), Set.of());
+    }
+
+    // [utest->dsn~tables~2]
+    @Test
+    void aTableInAListItemOrQuoteIsIndentedAndTheItemKeepsItsMarker() {
+        List<TextLine> item = MessageRenderer.markdown().render("- | a |\n  |---|\n  | 1 |\n\n  after\n- next");
+        assertThat(item).extracting(TextLine::kind)
+                .containsExactly(Kind.LIST_ITEM, Kind.TABLE, Kind.LIST_ITEM, Kind.LIST_ITEM);
+        assertThat(item).extracting(TextLine::level).containsExactly(1, 1, 1, 1);
+        assertThat(item).extracting(TextLine::plainText).containsExactly("• ", "", "after", "• next");
+
+        assertThat(MessageRenderer.markdown().render("- | a |\n  |---|\n  | 1 |")).extracting(TextLine::kind)
+                .containsExactly(Kind.LIST_ITEM, Kind.TABLE);
+
+        List<TextLine> quote = MessageRenderer.markdown().render("> said\n>\n> | a |\n> |---|\n> | 1 |");
+        assertThat(quote).extracting(TextLine::level).containsExactly(1, 1);
+        assertThat(quote.getLast().kind()).isEqualTo(Kind.TABLE);
     }
 
     @Test

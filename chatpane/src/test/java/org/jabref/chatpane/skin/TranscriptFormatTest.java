@@ -105,7 +105,7 @@ class TranscriptFormatTest {
                 .containsExactly("message-text", "incoming", "sent", "continued");
     }
 
-    // [utest->dsn~block-gaps~1]
+    // [utest->dsn~block-gaps~2]
     @Test
     void aBlockGetsThePanesBlockGapAndAHeadingItsHeadingGap() {
         RenderContext spaced = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null, List::of,
@@ -117,7 +117,7 @@ class TranscriptFormatTest {
                 .containsExactly(null, 20.0, 8.0);
     }
 
-    // [utest->dsn~tables~1]
+    // [utest->dsn~tables~2]
     @Test
     void columnsKeepTheirWidthWhileTheyFitAndTheWidestGiveWayFirst() {
         assertThat(TableGrid.fit(new double[] {40, 300, 60}, 500)).containsExactly(40, 300, 60);
@@ -126,7 +126,7 @@ class TranscriptFormatTest {
         assertThat(TableGrid.fit(new double[] {40, 300}, 0)).containsExactly(0, 0);
     }
 
-    // [utest->dsn~tables~1]
+    // [utest->dsn~tables~2]
     @Test
     void aTableIsOneParagraphInEveryFormatAlsoBehindTheIrcPrefix() {
         RenderContext markdown = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null);

@@ -16,12 +16,21 @@ Plain `MenuItem`s rather than a second action type: nothing but the menu shows t
 A table paragraph has no text positions, so a cell's link node carries its target for the menu.
 Stacked on the tables pull request.
 
+*2026-12-26* — **Tables: Qodo's findings (`dsn~tables~2`).**
+A table that starts an IRC message shares a paragraph region with the prefix, so it wraps and copies; before, it was an inline node of its full width and without text.
+A table in a list item or a quote is indented, and an item that starts with one keeps its bullet, on a line above the table.
+A double click on a link in a cell opens it once.
+
 *2026-12-02* — **Markdown tables (`dsn~tables~1`).**
 Oliver, same use: "Markdown tables" showed as their source; ContextSwitcher had turned them into monospace lines ("Tabellen monospace klingt seltsam - aber geht mit library nicht anders?") — he chose a real grid over tab stops, because Claude's tables have long cells.
 A table is one `TextLine` (`Kind.TABLE`, `rows`), `markdown()` builds it with commonmark's tables extension; `TableGrid` lays it out (columns as wide as their cells, the widest give way first, cells wrap), `TableParagraph` hands it to the area as a paragraph region.
 Found on the way: a `RichParagraph` subclass may have a region *and* segments — the area draws the region, a copy exports the segments; so a selection across a table copies its rows tab-separated.
 Limits, both for want of characters in a region paragraph (F5 in `docs/upstream.md`): no selection inside a table, find does not look into it. No column alignment yet.
 Looked at in a headless snapshot of all three layouts, not on Windows.
+
+*2026-12-26* — **A gap change keeps the reader's place (`dsn~block-gaps~2`).**
+Qodo on the pull request: a change of a gap re-rendered the view, which follows to the end; with gaps in `em` that is every zoom step.
+`ConversationView.respace` lays the text out again in place: the bodies and the transcript forget their built paragraphs, `BubbleFlow.keepTop` holds the top message, and a transcript at its end stays there (asked by position, as the area's scroll bar only estimates).
 
 *2026-12-02* — **Block gaps are styleable (`dsn~block-gaps~1`).**
 From the same use in ContextSwitcher: "So richtig hübsch ist das noch nicht? … Abstände" — a long Markdown answer read cramped, and the application could only fake air with empty lines.

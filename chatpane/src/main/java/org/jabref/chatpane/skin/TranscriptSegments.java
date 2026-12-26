@@ -65,7 +65,7 @@ final class TranscriptSegments {
     /// line: its text, or the table it is ([TableGrid]).
     static TranscriptLine built(TextLine line, int index, ChatMessage message, boolean continued, RenderContext context) {
         if (line.kind() == TextLine.Kind.TABLE) {
-            // [impl->dsn~tables~1]
+            // [impl->dsn~tables~2]
             List<String> names = styleNames("message-text", message, continued);
             return new TranscriptLine(new TableParagraph(line, () -> new TableGrid(line, names, context)), List.of());
         }

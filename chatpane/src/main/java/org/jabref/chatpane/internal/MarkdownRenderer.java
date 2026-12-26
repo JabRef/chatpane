@@ -268,7 +268,7 @@ public final class MarkdownRenderer implements MessageRenderer {
         }
 
         /// A table becomes one line: sections (head, body), their rows, their cells.
-        // [impl->dsn~tables~1]
+        // [impl->dsn~tables~2]
         @Override
         public void visit(CustomBlock block) {
             if (!(block instanceof TableBlock)) {
@@ -276,11 +276,17 @@ public final class MarkdownRenderer implements MessageRenderer {
                 return;
             }
             endLine();
+            boolean startsItem = marker != null;
+            if (startsItem) {
+                // A paragraph is text or a table: the item's bullet or number goes on a line above it.
+                startLine(Kind.LIST_ITEM, lists.size());
+                endLine();
+            }
             List<List<TextLine>> rows = new ArrayList<>();
-            for (Node section = block.getFirstChild(); section != null; section = section.getNext()) {
-                for (Node row = section.getFirstChild(); row != null; row = row.getNext()) {
+            for (@Nullable Node section = block.getFirstChild(); section != null; section = section.getNext()) {
+                for (@Nullable Node row = section.getFirstChild(); row != null; row = row.getNext()) {
                     List<TextLine> cells = new ArrayList<>();
-                    for (Node cell = row.getFirstChild(); cell != null; cell = cell.getNext()) {
+                    for (@Nullable Node cell = row.getFirstChild(); cell != null; cell = cell.getNext()) {
                         spans = new ArrayList<>();
                         visitChildren(cell);
                         cells.add(new TextLine(Kind.PARAGRAPH, 0, false, spans));
@@ -289,7 +295,7 @@ public final class MarkdownRenderer implements MessageRenderer {
                     rows.add(cells);
                 }
             }
-            lines.add(TextLine.table(!lines.isEmpty(), rows));
+            lines.add(TextLine.table(contextLevel(), !startsItem && !lines.isEmpty(), rows));
             blockPending = false;
         }
 

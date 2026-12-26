@@ -50,6 +50,8 @@ public final class ChatPaneSkin extends SkinBase<ChatPane> {
     /// A find update is scheduled ([#findChanged(boolean)]); with a scroll to the current match.
     private boolean findPending;
     private boolean revealPending;
+    /// A [ConversationView#respace()] is scheduled.
+    private boolean respacePending;
 
     public ChatPaneSkin(ChatPane control) {
         super(control);
@@ -62,8 +64,8 @@ public final class ChatPaneSkin extends SkinBase<ChatPane> {
         // How a message reads changed: render the shown view again.
         registerChangeListener(control.timeFormatterProperty(), _ -> rerender());
         registerChangeListener(control.messageRendererProperty(), _ -> rerender());
-        registerChangeListener(control.blockGapProperty(), _ -> rerender());
-        registerChangeListener(control.headingGapProperty(), _ -> rerender());
+        registerChangeListener(control.blockGapProperty(), _ -> gapsChanged());
+        registerChangeListener(control.headingGapProperty(), _ -> gapsChanged());
         // The bubbles' action buttons are built with the cells.
         registerListChangeListener(control.getMessageActions(), _ -> rerender());
         registerListChangeListener(control.getMessages(), this::messagesChanged);
@@ -99,6 +101,23 @@ public final class ChatPaneSkin extends SkinBase<ChatPane> {
             findPending = true;
             Platform.runLater(this::applyFind);
         }
+    }
+
+    /// Not [#rerender()]: with a gap in `em` a change of the font size, a zoom, comes here, and the
+    /// reader must not lose the place. Later, once for both gaps: they change during a CSS pass, in
+    /// which the areas must not lay out.
+    // [impl->dsn~block-gaps~2]
+    private void gapsChanged() {
+        if (respacePending) {
+            return;
+        }
+        respacePending = true;
+        Platform.runLater(() -> {
+            respacePending = false;
+            if (shown != null) {
+                shown.respace();
+            }
+        });
     }
 
     private void applyFind() {

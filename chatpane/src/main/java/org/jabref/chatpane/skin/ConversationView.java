@@ -45,6 +45,10 @@ interface ConversationView {
     /// The styles the text is drawn with changed (theme, stylesheet, font): draw it again.
     void restyle();
 
+    /// The gaps between a message's blocks changed: lay the text out again, keeping the place — the
+    /// end, if that is what is shown — and the user's selection.
+    void respace();
+
     /// Any other change: `messages` is the whole new list.
     void replaced(List<ChatMessage> messages);
 

@@ -65,7 +65,7 @@ Ask: scroll to the caret on selection changes made through the API or input, not
 
 * **What:** a paragraph shown as a `Region` (`RichParagraph.getParagraphRegion`) whose text takes part in the document: selectable, with highlights, found by position.
   Today the area draws the region alone; `RichParagraph.of(region)` has no text at all.
-* **chatpane:** a table is such a paragraph (`TableGrid`, `dsn~tables~1`).
+* **chatpane:** a table is such a paragraph (`TableGrid`, `dsn~tables~2`).
   Its `TableParagraph` adds the table's text as a segment, so a copy across the table exports it, but nothing inside a table can be selected and a find match in it could not be highlighted — so find does not look into tables.
 * **Use case:** tables (and any block laid out by a node) in a read-only document, with selection and search working across them — or a table paragraph in the area itself.
 * **Status:** not reported yet.

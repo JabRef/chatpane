@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /// A Markdown table in a message: a grid in every layout, no wider than its place — the long
 /// cell wraps in a bubble — and a small table makes a small bubble; copied as rows of cells. Messages: a wide table
 /// between two paragraphs (incoming), a tiny one (outgoing).
-// [utest->dsn~tables~1]
+// [utest->dsn~tables~2]
 @FxTestApplication(TablesUiTest.TestApp.class)
 class TablesUiTest {
 
@@ -127,6 +127,7 @@ class TablesUiTest {
     void aLinkInACellOpens() throws Exception {
         show(MessageLayout.MODERN);
         onFx(() -> {
+            OPENED.clear();
             Text link = text(tables().getFirst(), "link");
             link.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 1, 1, 1, 1, MouseButton.PRIMARY, 1,
                     false, false, false, false, false, false, false, true, false, true, null));
@@ -153,6 +154,55 @@ class TablesUiTest {
             return shown;
         });
         assertThat(texts).startsWith("Copy https://example.org", "null", "Copy", "Select All");
+    }
+
+    @Test
+    void aDoubleClickOnALinkInACellOpensItOnce() throws Exception {
+        show(MessageLayout.MODERN);
+        List<String> opened = onFx(() -> {
+            OPENED.clear();
+            Text link = text(tables().getFirst(), "link");
+            for (int clicks = 1; clicks <= 2; clicks++) {
+                link.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 1, 1, 1, 1, MouseButton.PRIMARY, clicks,
+                        false, false, false, false, false, false, false, true, false, true, null));
+            }
+            List<String> all = List.copyOf(OPENED);
+            OPENED.clear();
+            return all;
+        });
+        assertThat(opened).containsExactly("https://example.org");
+    }
+
+    @Test
+    void anIrcMessageStartingWithATableWrapsAndCopies() throws Exception {
+        List<ChatMessage> before = onFx(() -> List.copyOf(pane.getMessages()));
+        try {
+            onFx(() -> {
+                pane.getMessages().setAll(new ChatMessage("bob", "| a | b |\n|---|---|\n| short | "
+                        + "many words ".repeat(30) + "|", T0, INCOMING));
+                return null;
+            });
+            show(MessageLayout.IRC);
+            double[] right = onFx(() -> {
+                Region table = tables().getFirst();
+                return new double[] {table.localToScene(table.getLayoutBounds()).getMaxX(), pane.getWidth(), table.getHeight(),
+                        table.localToScene(0, 0).getX()};
+            });
+            assertThat(right[0]).as("inside the pane").isLessThanOrEqualTo(right[1]);
+            assertThat(right[2]).as("cells wrap").isGreaterThan(60);
+            assertThat(right[3]).as("beside the prefix").isGreaterThan(40);
+            String copied = onFx(() -> {
+                RichTextArea transcript = (RichTextArea) pane.lookup(".chat-pane-transcript");
+                transcript.selectAll();
+                transcript.copy();
+                transcript.clearSelection();
+                return Clipboard.getSystemClipboard().getString();
+            });
+            assertThat(copied.lines().findFirst().orElseThrow()).endsWith(" <bob> a\tb");
+            assertThat(copied).contains("short\tmany words");
+        } finally {
+            onFx(() -> pane.getMessages().setAll(before));
+        }
     }
 
     @Test

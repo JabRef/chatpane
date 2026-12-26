@@ -2,6 +2,7 @@ package org.jabref.chatpane.skin;
 
 import java.util.List;
 
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
 
 import jfx.incubator.scene.control.richtext.RichTextArea;
@@ -9,6 +10,8 @@ import jfx.incubator.scene.control.richtext.SelectionSegment;
 import jfx.incubator.scene.control.richtext.TextPos;
 import jfx.incubator.scene.control.richtext.model.StyledTextModel;
 import jfx.incubator.scene.control.richtext.skin.RichTextAreaSkin;
+
+import org.jspecify.annotations.Nullable;
 
 import org.jabref.chatpane.ChatMessage;
 import org.jabref.chatpane.FindMatch;
@@ -112,6 +115,31 @@ final class TranscriptView implements ConversationView {
         if (area.getSkin() instanceof RichTextAreaSkin skin) {
             skin.refreshLayout();
         }
+    }
+
+    /// The built paragraphs carry the gaps.
+    // [impl->dsn~block-gaps~2]
+    @Override
+    public void respace() {
+        if (!(area.getModel() instanceof TranscriptModel model)) {
+            return;
+        }
+        boolean atEnd = atEnd();
+        model.forgetBuilt();
+        restyle();
+        if (atEnd && !hasSelection()) {
+            // The caret is parked at the end already; only a move scrolls there.
+            area.clearSelection();
+            followEnd();
+        }
+    }
+
+    /// Whether the last paragraph is in view: the one at the bottom edge (the scroll bar's value is
+    /// an estimate).
+    private boolean atEnd() {
+        @Nullable Point2D bottom = area.localToScreen(area.getWidth() / 2, area.getHeight() - 1);
+        @Nullable TextPos pos = bottom == null ? null : area.getTextPosition(bottom.getX(), bottom.getY());
+        return pos != null && pos.index() == area.getModel().size() - 1;
     }
 
     /// The built paragraphs carry the highlights: build them again, then draw them again.

@@ -3,6 +3,13 @@ package org.jabref.chatpane.skin;
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.geometry.Insets;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
+
 import jfx.incubator.scene.control.richtext.TextPos;
 import jfx.incubator.scene.control.richtext.model.RichParagraph;
 
@@ -29,26 +36,45 @@ final class IrcTranscript implements TranscriptFormat {
         List<TextLine> lines = context.lines(message);
         String time = context.time(message.sentAt());
         String sender = "<" + message.sender() + ">";
-        RichParagraph.Builder first = paragraphFor(lines.getFirst(), !continued, context)
-                .addWithStyleNames(time, names("message-time", message, continued))
-                .addSegment(" ")
-                .addWithStyleNames(sender, names("message-sender", message, continued))
-                .addSegment(" ");
         List<TranscriptLine> paragraphs = new ArrayList<>();
-        List<TranscriptLine.Link> links = List.of();
         if (lines.getFirst().kind() == TextLine.Kind.TABLE) {
-            // A paragraph is text or a table: behind the prefix the table goes into the text, as
-            // wide as it likes.
-            List<String> text = TranscriptSegments.styleNames("message-text", message, continued);
-            first.addInlineNode(() -> new TableGrid(lines.getFirst(), text, context));
+            paragraphs.add(prefixedTable(time, sender, lines.getFirst(), message, continued));
         } else {
-            links = addLine(first, prefixLength(message), lines.getFirst(), message, continued, context.found(message, 0));
+            RichParagraph.Builder first = paragraphFor(lines.getFirst(), !continued, context)
+                    .addWithStyleNames(time, names("message-time", message, continued))
+                    .addSegment(" ")
+                    .addWithStyleNames(sender, names("message-sender", message, continued))
+                    .addSegment(" ");
+            List<TranscriptLine.Link> links = addLine(first, prefixLength(message), lines.getFirst(), message, continued,
+                    context.found(message, 0));
+            paragraphs.add(new TranscriptLine(first.build(), links));
         }
-        paragraphs.add(new TranscriptLine(first.build(), links));
         for (int i = 1; i < lines.size(); i++) {
             paragraphs.add(TranscriptSegments.built(lines.get(i), i, message, continued, context));
         }
         return paragraphs;
+    }
+
+    /// A message that starts with a table: a paragraph is text or a region, so the prefix goes into
+    /// the region, beside the table, which gets the rest of the width.
+    // [impl->dsn~tables~2]
+    private TranscriptLine prefixedTable(String time, String sender, TextLine table, ChatMessage message, boolean continued) {
+        return new TranscriptLine(new TableParagraph(time + " " + sender + " ", table, () -> {
+            TextFlow prefix = new TextFlow(text(time, names("message-time", message, continued)), new Text(" "),
+                    text(sender, names("message-sender", message, continued)), new Text(" "));
+            prefix.setMinWidth(Region.USE_PREF_SIZE);
+            TableGrid grid = new TableGrid(table, TranscriptSegments.styleNames("message-text", message, continued), context);
+            HBox.setHgrow(grid, Priority.ALWAYS);
+            HBox line = new HBox(prefix, grid);
+            line.setPadding(new Insets(continued ? 0 : TranscriptSegments.GROUP_GAP, 0, 0, 0));
+            return line;
+        }), List.of());
+    }
+
+    private static Text text(String content, String[] styleNames) {
+        Text text = new Text(content);
+        text.getStyleClass().addAll(styleNames);
+        return text;
     }
 
     /// The first line follows the prefix `time <sender> `.

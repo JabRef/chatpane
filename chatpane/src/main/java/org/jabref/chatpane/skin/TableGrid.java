@@ -13,6 +13,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 
+import org.jspecify.annotations.Nullable;
+
 import org.jabref.chatpane.TextLine;
 import org.jabref.chatpane.TextSpan;
 
@@ -26,7 +28,7 @@ import org.jabref.chatpane.TextSpan;
 ///
 /// The text area takes it as a paragraph of its own ([TableParagraph]) and draws nothing but this
 /// node for it: no selection inside the table, no find highlight.
-// [impl->dsn~tables~1]
+// [impl->dsn~tables~2]
 final class TableGrid extends Region {
 
     private static final double RULE = 1;
@@ -34,11 +36,13 @@ final class TableGrid extends Region {
     private final List<List<TextFlow>> rows = new ArrayList<>();
     private final List<Region> rules = new ArrayList<>();
     private final double gapAbove;
+    private final double indent;
     private final int columns;
 
     /// `names` are the style names of the message's text (`message-text`, its direction, …).
     TableGrid(TextLine table, List<String> names, RenderContext context) {
         this.gapAbove = table.startsBlock() ? context.gapAbove(table) : 0;
+        this.indent = TranscriptSegments.INDENT * table.level();
         getStyleClass().add("message-table");
         for (List<TextLine> row : table.rows()) {
             List<TextFlow> cells = new ArrayList<>();
@@ -70,7 +74,7 @@ final class TableGrid extends Region {
             text.getStyleClass().add("line-table-header");
         }
         span.styles().stream().sorted().forEach(style -> text.getStyleClass().add("span-" + style.cssName()));
-        String target = span.link();
+        @Nullable String target = span.link();
         if (target != null) {
             text.getStyleClass().add("span-link");
             // For the context menu (MessageMenu): the area finds no text position inside a table.
@@ -79,7 +83,8 @@ final class TableGrid extends Region {
                 text.setCursor(Cursor.HAND);
             }
             text.setOnMouseClicked(event -> {
-                if (event.getButton() == MouseButton.PRIMARY && event.isStillSincePress()) {
+                if (context.linksActive() && event.getButton() == MouseButton.PRIMARY && event.isStillSincePress()
+                        && event.getClickCount() == 1) {
                     context.openLink(target);
                     event.consume();
                 }
@@ -128,6 +133,11 @@ final class TableGrid extends Region {
         return Math.ceil(height);
     }
 
+    /// Left of the columns: the inset and the indentation of the list item or quote around the table.
+    private double left() {
+        return snappedLeftInset() + indent;
+    }
+
     @Override
     public Orientation getContentBias() {
         return Orientation.HORIZONTAL;
@@ -135,12 +145,12 @@ final class TableGrid extends Region {
 
     @Override
     protected double computeMinWidth(double height) {
-        return snappedLeftInset() + snappedRightInset();
+        return left() + snappedRightInset();
     }
 
     @Override
     protected double computePrefWidth(double height) {
-        return Arrays.stream(natural()).sum() + snappedLeftInset() + snappedRightInset();
+        return Arrays.stream(natural()).sum() + left() + snappedRightInset();
     }
 
     @Override
@@ -150,7 +160,7 @@ final class TableGrid extends Region {
 
     @Override
     protected double computePrefHeight(double width) {
-        double[] widths = fit(natural(), (width < 0 ? prefWidth(-1) : width) - snappedLeftInset() - snappedRightInset());
+        double[] widths = fit(natural(), (width < 0 ? prefWidth(-1) : width) - left() - snappedRightInset());
         double height = gapAbove + snappedTopInset() + snappedBottomInset() + rules.size() * RULE;
         for (List<TextFlow> row : rows) {
             height += rowHeight(row, widths);
@@ -160,17 +170,17 @@ final class TableGrid extends Region {
 
     @Override
     protected void layoutChildren() {
-        double[] widths = fit(natural(), getWidth() - snappedLeftInset() - snappedRightInset());
+        double[] widths = fit(natural(), getWidth() - left() - snappedRightInset());
         double tableWidth = Arrays.stream(widths).sum();
         double y = gapAbove + snappedTopInset();
         for (int r = 0; r < rows.size(); r++) {
             if (r > 0) {
-                rules.get(r - 1).resizeRelocate(snappedLeftInset(), y, tableWidth, RULE);
+                rules.get(r - 1).resizeRelocate(left(), y, tableWidth, RULE);
                 y += RULE;
             }
             List<TextFlow> row = rows.get(r);
             double height = rowHeight(row, widths);
-            double x = snappedLeftInset();
+            double x = left();
             for (int i = 0; i < row.size(); i++) {
                 layoutInArea(row.get(i), x, y, widths[i], height, 0, HPos.LEFT, VPos.TOP);
                 x += widths[i];

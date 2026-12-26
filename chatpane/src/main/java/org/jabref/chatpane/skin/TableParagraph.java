@@ -14,15 +14,20 @@ import org.jabref.chatpane.TextLine;
 /// which has no text — copied as text, a row per line with tabs between the cells, when a
 /// selection spans it. Inside the table nothing can be selected: the area draws a region
 /// paragraph as the region alone.
-// [impl->dsn~tables~1]
+// [impl->dsn~tables~2]
 final class TableParagraph extends RichParagraph {
 
     private final Supplier<Region> grid;
     private final String text;
 
     TableParagraph(TextLine table, Supplier<Region> grid) {
+        this("", table, grid);
+    }
+
+    /// With `prefix`, which `grid` shows too, before the table's text.
+    TableParagraph(String prefix, TextLine table, Supplier<Region> grid) {
         this.grid = grid;
-        this.text = table.rows().stream()
+        this.text = prefix + table.rows().stream()
                 .map(row -> row.stream().map(TextLine::plainText).collect(Collectors.joining("\t")))
                 .collect(Collectors.joining("\n"));
     }
