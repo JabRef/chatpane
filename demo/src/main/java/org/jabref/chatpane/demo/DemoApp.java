@@ -3,6 +3,7 @@ package org.jabref.chatpane.demo;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -14,9 +15,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.DataFormat;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -72,6 +76,11 @@ public class DemoApp extends Application {
         TextFormat format = namedArgument("text", TextFormat.class, TextFormat.MARKDOWN);
         chat.setMessageRenderer(format.renderer);
         chat.setLinkHandler(url -> getHostServices().showDocument(url));
+        chat.setLinkMenuItems(url -> {
+            MenuItem copyLink = new MenuItem("Copy link");
+            copyLink.setOnAction(_ -> Clipboard.getSystemClipboard().setContent(Map.of(DataFormat.PLAIN_TEXT, url)));
+            return List.of(copyLink);
+        });
         DemoResponder responder = new DemoResponder(chat.getMessages());
         MessageAction retry = new MessageAction("Retry",
                 message -> message.status() == ChatMessage.Status.ERROR && message.sender().equals(DemoResponder.NAME),

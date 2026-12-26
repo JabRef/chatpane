@@ -11,6 +11,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
+import javafx.scene.control.MenuItem;
+
 import org.jspecify.annotations.Nullable;
 
 import org.jabref.chatpane.ChatMessage;
@@ -33,17 +35,19 @@ final class RenderContext {
     private final Supplier<UnaryOperator<String>> localizer;
     private final DoubleSupplier blockGap;
     private final DoubleSupplier headingGap;
+    private final Supplier<@Nullable Function<String, List<MenuItem>>> linkMenuItems;
     private final FindHighlights findHighlights = new FindHighlights();
 
     RenderContext(Function<Instant, String> time, Supplier<MessageRenderer> renderer,
             Supplier<@Nullable Consumer<String>> linkHandler) {
         this(time, renderer, linkHandler, List::of, ZoneId::systemDefault, UnaryOperator::identity,
-                () -> ChatPane.DEFAULT_BLOCK_GAP, () -> ChatPane.DEFAULT_BLOCK_GAP);
+                () -> ChatPane.DEFAULT_BLOCK_GAP, () -> ChatPane.DEFAULT_BLOCK_GAP, () -> null);
     }
 
     RenderContext(Function<Instant, String> time, Supplier<MessageRenderer> renderer,
             Supplier<@Nullable Consumer<String>> linkHandler, Supplier<List<MessageAction>> actions, Supplier<ZoneId> zone,
-            Supplier<UnaryOperator<String>> localizer, DoubleSupplier blockGap, DoubleSupplier headingGap) {
+            Supplier<UnaryOperator<String>> localizer, DoubleSupplier blockGap, DoubleSupplier headingGap,
+            Supplier<@Nullable Function<String, List<MenuItem>>> linkMenuItems) {
         this.time = time;
         this.renderer = renderer;
         this.linkHandler = linkHandler;
@@ -52,13 +56,14 @@ final class RenderContext {
         this.localizer = localizer;
         this.blockGap = blockGap;
         this.headingGap = headingGap;
+        this.linkMenuItems = linkMenuItems;
     }
 
     /// The context of a live pane: its current properties, whenever asked.
     static RenderContext of(ChatPane pane) {
         return new RenderContext(instant -> pane.getTimeFormatter().format(instant), pane::getMessageRenderer,
                 pane::getLinkHandler, pane::getMessageActions, () -> pane.getTimeFormatter().getZone(),
-                pane::getTextLocalizer, pane::getBlockGap, pane::getHeadingGap);
+                pane::getTextLocalizer, pane::getBlockGap, pane::getHeadingGap, pane::getLinkMenuItems);
     }
 
     /// The find matches to highlight; the skin updates them, the formats read them.
@@ -116,6 +121,12 @@ final class RenderContext {
         if (handler != null) {
             handler.accept(target);
         }
+    }
+
+    /// The application's context-menu entries for a link to `target`.
+    List<MenuItem> linkMenuItems(String target) {
+        @Nullable Function<String, List<MenuItem>> items = linkMenuItems.get();
+        return items == null ? List.of() : items.apply(target);
     }
 
     /// Whether clicking a link does anything — the hand cursor promises it does.

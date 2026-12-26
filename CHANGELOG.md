@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Demo: light, dark and system theme** toggle at the top right; the window decorations follow.
 - **Markdown message bodies** in every layout: `ChatPane.setMessageRenderer(MessageRenderer.markdown())` — headings, emphasis, code, links, lists, quotes (commonmark-java). Plain text stays the default, and an application can plug in its own renderer.
 - **Clickable links**: `ChatPane.setLinkHandler(…)` is called with a link's target; the demo opens it in the browser.
+- **Context menu entries for links**: `ChatPane.setLinkMenuItems(…)` is asked with a link's target and returns what its context menu starts with; the demo offers *Copy link*.
 - **Demo: plain/Markdown toggle**, and a sample message showing what Markdown does.
 - **Message actions**: `ChatPane.getMessageActions()` — each action in the message's context menu (every layout) and as buttons next to the message under the pointer (beside a bubble, at the right of a transcript line), limited to the messages it fits (`onlyFor`).
 - **Message actions**: `ChatPane.getMessageActions()` — each action in the message's context menu (every layout) and as a button next to a bubble under the pointer, limited to the messages it fits. Like a `MenuItem`, an action has properties (`text`, `graphic`, `disable`, `visible`, style classes) that its menu items and buttons follow while shown.

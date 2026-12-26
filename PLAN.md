@@ -9,6 +9,13 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-26* — **Context menu entries for links (`dsn~link-menu~1`).**
+Oliver, using the pane in ContextSwitcher, wanted *Open directory* on a file path's link; `MessageAction` knows the message only.
+`ChatPane.linkMenuItems` is a function from the target to `MenuItem`s, asked each time the menu opens, because the entries depend on the target (that one only for a file that exists here).
+Plain `MenuItem`s rather than a second action type: nothing but the menu shows them, so there is nothing to keep in step.
+A table paragraph has no text positions, so a cell's link node carries its target for the menu.
+Stacked on the tables pull request.
+
 *2026-12-26* — **Tables: Qodo's findings (`dsn~tables~2`).**
 A table that starts an IRC message shares a paragraph region with the prefix, so it wraps and copies; before, it was an inline node of its full width and without text.
 A table in a list item or a quote is indented, and an item that starts with one keeps its bullet, on a line above the table.

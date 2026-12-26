@@ -77,6 +77,8 @@ final class TableGrid extends Region {
         @Nullable String target = span.link();
         if (target != null) {
             text.getStyleClass().add("span-link");
+            // For the context menu (MessageMenu): the area finds no text position inside a table.
+            text.setUserData(target);
             if (context.linksActive()) {
                 text.setCursor(Cursor.HAND);
             }

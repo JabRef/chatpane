@@ -102,7 +102,7 @@ class MessageActionsUiTest {
                         : (RichTextArea) pane.lookup(".chat-pane-transcript");
                 ChatMessage target = layout == MessageLayout.BUBBLES ? failed
                         : ((TranscriptModel) area.getModel()).messageAt(TextPos.ofLeading(area.getModel().size() - 1, 0));
-                List<MenuItem> items = MessageMenu.items(area, RenderContext.of(pane), target);
+                List<MenuItem> items = MessageMenu.items(area, RenderContext.of(pane), target, null);
                 items.getLast().fire();
                 return items.stream().map(item -> item.getText() == null ? "---" : item.getText()).toList();
             });
@@ -124,7 +124,7 @@ class MessageActionsUiTest {
         });
         try {
             List<String> texts = onFx(() -> MessageMenu.items((RichTextArea) pane.lookup(".chat-pane-transcript"),
-                    RenderContext.of(pane), null).stream().map(MenuItem::getText).toList());
+                    RenderContext.of(pane), null, null).stream().map(MenuItem::getText).toList());
             assertThat(texts).containsExactly("Kopieren", "Alles auswählen");
         } finally {
             onFx(() -> {
@@ -227,7 +227,7 @@ class MessageActionsUiTest {
         ChatMessage failed = new ChatMessage("me", "Did not go through", T0, OUTGOING, Status.ERROR);
         show(MessageLayout.IRC, failed);
         List<MenuItem> items = onFx(() -> MessageMenu.items((RichTextArea) pane.lookup(".chat-pane-transcript"),
-                RenderContext.of(pane), failed));
+                RenderContext.of(pane), failed, null));
         MenuItem separator = items.get(2);
         MenuItem retryItem = items.get(4);
         onFx(() -> {

@@ -48,10 +48,11 @@ Covers:
 Needs: dsn
 
 ### Rendered message text
-`req~rich-text~1`
+`req~rich-text~2`
 
 The application chooses how message texts are rendered — plain (the default), Markdown (headings, emphasis, code, links, lists, quotes; HTML shown as text), or with its own renderer — and a message reads the same in every layout.
 Clicking a link hands its target to the application, which decides how to open it; without a handler links are shown but inert.
+The application can also offer its own entries in the context menu of a link.
 
 Covers:
 - feat~rich-message-text~1
@@ -185,7 +186,7 @@ The active layout is exposed to CSS as a pseudo-class on the pane (`:bubbles`, `
 Covers:
 - req~show-conversation~2
 - req~choose-message-layout~1
-- req~rich-text~1
+- req~rich-text~2
 - req~message-actions~2
 - req~localizable-texts~1
 
@@ -203,7 +204,7 @@ Selection colors contrast with the bubble around it: the accent color in an inco
 Covers:
 - req~standard-text-actions~1
 - req~show-conversation~2
-- req~rich-text~1
+- req~rich-text~2
 
 Needs: impl, utest
 
@@ -217,7 +218,7 @@ Needs: impl, utest
 Both views render through a `RenderContext` that reads the pane's time formatter, renderer and link handler fresh each time.
 
 Covers:
-- req~rich-text~1
+- req~rich-text~2
 
 Needs: impl, utest
 
@@ -231,7 +232,7 @@ The view keeps its place — the end, or the message at the top — and the sele
 The space is a paragraph attribute of the `RichTextArea` model, which CSS does not reach — hence properties on the pane instead of a rule on the line's style name.
 
 Covers:
-- req~rich-text~1
+- req~rich-text~2
 
 Needs: impl, utest
 
@@ -250,7 +251,7 @@ Inside a list item or a quote the table has their `level` and is indented like t
 No alignment of columns.
 
 Covers:
-- req~rich-text~1
+- req~rich-text~2
 
 Needs: impl, utest
 
@@ -275,7 +276,19 @@ Built paragraphs travel as `TranscriptLine`s: the `RichParagraph` plus the chara
 `LinkInteraction` installs on the transcript and on every bubble body alike: a hand cursor over a link while the pane has a link handler (set on the area's `.content` node, whose theme cursor would win otherwise), and a primary single click that moved nothing and selected nothing hands the target to the handler.
 
 Covers:
-- req~rich-text~1
+- req~rich-text~2
+
+Needs: impl, utest
+
+### Link menu entries
+`dsn~link-menu~1`
+
+`ChatPane.linkMenuItems` is a function from a link's target to `MenuItem`s, `null` by default.
+`MessageMenu` finds the link under the pointer the way a click does (`LinkInteraction.linkAt`; a link in a table cell carries its target) and asks the function each time the menu opens, so the entries can depend on the target.
+They come first, before a separator and *Copy*: a right-click on a link is about the link.
+
+Covers:
+- req~rich-text~2
 
 Needs: impl, utest
 

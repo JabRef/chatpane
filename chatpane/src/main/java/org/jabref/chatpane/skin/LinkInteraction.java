@@ -22,7 +22,7 @@ final class LinkInteraction {
 
     static void install(RichTextArea area, RenderContext context) {
         area.addEventHandler(MouseEvent.MOUSE_MOVED, event -> {
-            boolean onLink = context.linksActive() && linkAt(area, event) != null;
+            boolean onLink = context.linksActive() && linkAt(area, event.getScreenX(), event.getScreenY()) != null;
             // On the content node: it carries the text cursor from the theme, which would win
             // over a cursor on the area itself.
             Node content = area.lookup(".content");
@@ -35,7 +35,7 @@ final class LinkInteraction {
                     || hasSelection(area)) {
                 return;
             }
-            String target = linkAt(area, event);
+            String target = linkAt(area, event.getScreenX(), event.getScreenY());
             if (target != null) {
                 context.openLink(target);
                 event.consume();
@@ -43,11 +43,12 @@ final class LinkInteraction {
         });
     }
 
-    private static @Nullable String linkAt(RichTextArea area, MouseEvent event) {
+    /// The target of the link at a point on the screen, if there is one.
+    static @Nullable String linkAt(RichTextArea area, double screenX, double screenY) {
         if (!(area.getModel() instanceof TranscriptModel model)) {
             return null;
         }
-        @Nullable TextPos pos = area.getTextPosition(event.getScreenX(), event.getScreenY());
+        @Nullable TextPos pos = area.getTextPosition(screenX, screenY);
         return pos == null ? null : model.linkAt(pos);
     }
 

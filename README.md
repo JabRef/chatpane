@@ -32,6 +32,7 @@ chat.setMessageLayout(MessageLayout.BUBBLES);
 chat.setTimeFormatter(DateTimeFormatter.ofPattern("HH:mm")); // optional; default: the locale's short time
 chat.setMessageRenderer(MessageRenderer.markdown());          // optional; default: plain text
 chat.setLinkHandler(url -> hostServices.showDocument(url));    // optional; without it, links are inert
+chat.setLinkMenuItems(url -> List.of(copyLinkItem(url)));      // optional; entries on top of a link's context menu
 chat.getMessageActions().add(new MessageAction("Delete", m -> chat.getMessages().removeIf(x -> x == m)));
 chat.setTextLocalizer(Localization::lang);                     // optional; the pane's own texts, see below
 
