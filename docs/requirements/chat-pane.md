@@ -179,7 +179,7 @@ Needs: impl, utest
 `dsn~chat-pane-control~6`
 
 `ChatPane` extends `Control` and follows the `javafx.scene.control` architecture (MADR 0009): the control holds state only, its default skin (`createDefaultSkin`) renders it, and its user-agent stylesheet styles it.
-State: an `ObservableList<ChatMessage>` of messages, a styleable `ObjectProperty<MessageLayout>` (default `MODERN`; `null` reads as the default), settable from CSS as `-cp-message-layout` through `getClassCssMetaData()`/`getControlCssMetaData()`, and an `ObjectProperty<DateTimeFormatter>` for the time of a message, used by every layout alike (default: the locale's short time in the system zone; `null` reads as the default, a formatter without zone gets the system zone), styleable `blockGap` and `headingGap` double properties (`dsn~block-gaps~1`), a `MessageRenderer` property (default plain text, `null` reads as the default) a nullable `Consumer<String>` link handler, an `ObservableList<MessageAction>` of message actions, and a `UnaryOperator<String>` text localizer (English text in, shown text out; default identity, `null` reads as the default) for the pane's own texts `TEXT_COPY` and `TEXT_SELECT_ALL`; a change of the formatter or the renderer re-renders the shown view.
+State: an `ObservableList<ChatMessage>` of messages, a styleable `ObjectProperty<MessageLayout>` (default `MODERN`; `null` reads as the default), settable from CSS as `-cp-message-layout` through `getClassCssMetaData()`/`getControlCssMetaData()`, and an `ObjectProperty<DateTimeFormatter>` for the time of a message, used by every layout alike (default: the locale's short time in the system zone; `null` reads as the default, a formatter without zone gets the system zone), styleable `blockGap` and `headingGap` double properties (`dsn~block-gaps~2`), a `MessageRenderer` property (default plain text, `null` reads as the default) a nullable `Consumer<String>` link handler, an `ObservableList<MessageAction>` of message actions, and a `UnaryOperator<String>` text localizer (English text in, shown text out; default identity, `null` reads as the default) for the pane's own texts `TEXT_COPY` and `TEXT_SELECT_ALL`; a change of the formatter or the renderer re-renders the shown view.
 The active layout is exposed to CSS as a pseudo-class on the pane (`:bubbles`, `:irc`, `:modern`), kept by one method from an `EnumMap`; the style class is `chat-pane`.
 
 Covers:
@@ -222,11 +222,12 @@ Covers:
 Needs: impl, utest
 
 ### Block gaps
-`dsn~block-gaps~1`
+`dsn~block-gaps~2`
 
 A line that starts a new block inside a message (`TextLine.startsBlock`) gets space above it: `ChatPane.blockGap`, or `ChatPane.headingGap` if the line is a heading — so an application can give a long answer air, and headings more of it.
 Both are styleable (`-cp-block-gap`, `-cp-heading-gap`, sizes, so `em` works) and default to 3 px, what the gap was while it was a constant.
-The formats ask the `RenderContext` (`gapAbove`) when they build a paragraph; the skin re-renders the shown view when either changes.
+The formats ask the `RenderContext` (`gapAbove`) when they build a paragraph; when either changes, the skin has the shown view lay its text out again (`ConversationView.respace`), once for both and after the CSS pass that changed them.
+The view keeps its place — the end, or the message at the top — and the selection: a gap in `em` changes with every zoom of the font.
 The space is a paragraph attribute of the `RichTextArea` model, which CSS does not reach — hence properties on the pane instead of a rule on the line's style name.
 
 Covers:
@@ -297,7 +298,7 @@ Needs: impl, utest
 ### Conversation views
 `dsn~conversation-views~5`
 
-A `ConversationView` is one way of showing the conversation: `node()`, `show(messages)`, `hide()`, `appended(messages, from)`, `updated(messages, index)` (one message replaced — updated in place, or re-rendered if the view cannot), `removed(messages, from)` (a run of messages removed, in place), `replaced(messages)`, `restyle()` (the styles the text is drawn with changed: draw it again, `dsn~transcript-restyle~1`), `findChanged()` (draw the find highlights again, `dsn~find-highlights~1`) and `reveal(match)` (`dsn~find-reveal~1`).
+A `ConversationView` is one way of showing the conversation: `node()`, `show(messages)`, `hide()`, `appended(messages, from)`, `updated(messages, index)` (one message replaced — updated in place, or re-rendered if the view cannot), `removed(messages, from)` (a run of messages removed, in place), `replaced(messages)`, `restyle()` (the styles the text is drawn with changed: draw it again, `dsn~transcript-restyle~1`), `respace()` (the gaps changed: lay the text out again in place, `dsn~block-gaps~2`), `findChanged()` (draw the find highlights again, `dsn~find-highlights~1`) and `reveal(match)` (`dsn~find-reveal~1`).
 Only the shown view tracks the messages; `show` builds it from the current list, `hide` releases them.
 Every view follows the newest message by the same rule: after `show`, `appended`, `replaced`, or `updated` of the last message, it scrolls to the end unless the user has text selected in it.
 A removal is no news: `removed` leaves the view where it is — deleting a message used to rebuild the view and jump to the end.
@@ -412,7 +413,7 @@ A `TranscriptFormat` turns one message into built paragraphs (`TranscriptLine`: 
 Three implementations, over the rendered `TextLine`s of the `RenderContext`: `IrcTranscript`, `ModernTranscript`, and `BodyFormat` (the lines alone — the body of a bubble and of a modern entry).
 `IrcTranscript`: the first rendered line of a message prefixed `time <sender> `, every further line a paragraph of its own.
 `ModernTranscript`: a header paragraph `sender  time` for a message that starts a group, then the `BodyFormat` paragraphs.
-Shared building blocks are in `TranscriptSegments`: a paragraph that starts a group has 6 px space above it, one that starts a block within a message the pane's block gap (`dsn~block-gaps~1`), a nested list item or quote 16 px of indentation per level (the model's unit is pixels); segments carry only CSS style names — `message-time`, `message-sender`, `message-text`, `incoming` or `outgoing`, `continued` for a message that continues its group (the states a bubble cell has as pseudo-classes), and for rendered text `line-<kind>` (plus `line-heading-<level>`) and `span-<style>` (plus `span-link`), in highlighted code `token-<type>` — so colors stay in CSS (MADR 0007).
+Shared building blocks are in `TranscriptSegments`: a paragraph that starts a group has 6 px space above it, one that starts a block within a message the pane's block gap (`dsn~block-gaps~2`), a nested list item or quote 16 px of indentation per level (the model's unit is pixels); segments carry only CSS style names — `message-time`, `message-sender`, `message-text`, `incoming` or `outgoing`, `continued` for a message that continues its group (the states a bubble cell has as pseudo-classes), and for rendered text `line-<kind>` (plus `line-heading-<level>`) and `span-<style>` (plus `span-link`), in highlighted code `token-<type>` — so colors stay in CSS (MADR 0007).
 
 Covers:
 - req~choose-message-layout~1

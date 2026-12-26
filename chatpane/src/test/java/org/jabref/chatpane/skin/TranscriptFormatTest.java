@@ -105,7 +105,7 @@ class TranscriptFormatTest {
                 .containsExactly("message-text", "incoming", "sent", "continued");
     }
 
-    // [utest->dsn~block-gaps~1]
+    // [utest->dsn~block-gaps~2]
     @Test
     void aBlockGetsThePanesBlockGapAndAHeadingItsHeadingGap() {
         RenderContext spaced = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null, List::of,
