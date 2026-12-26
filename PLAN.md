@@ -9,6 +9,13 @@
 
 ## Current state (M0 done, M1 in progress)
 
+*2026-12-26* — **Context menu entries for links (`dsn~link-menu~1`).**
+Oliver, using the pane in ContextSwitcher, wanted *Open directory* on a file path's link; `MessageAction` knows the message only.
+`ChatPane.linkMenuItems` is a function from the target to `MenuItem`s, asked each time the menu opens, because the entries depend on the target (that one only for a file that exists here).
+Plain `MenuItem`s rather than a second action type: nothing but the menu shows them, so there is nothing to keep in step.
+A table paragraph has no text positions, so a cell's link node carries its target for the menu.
+Stacked on the tables pull request.
+
 *2026-12-02* — **Markdown tables (`dsn~tables~1`).**
 Oliver, same use: "Markdown tables" showed as their source; ContextSwitcher had turned them into monospace lines ("Tabellen monospace klingt seltsam - aber geht mit library nicht anders?") — he chose a real grid over tab stops, because Claude's tables have long cells.
 A table is one `TextLine` (`Kind.TABLE`, `rows`), `markdown()` builds it with commonmark's tables extension; `TableGrid` lays it out (columns as wide as their cells, the widest give way first, cells wrap), `TableParagraph` hands it to the area as a paragraph region.

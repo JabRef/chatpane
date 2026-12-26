@@ -109,7 +109,7 @@ class TranscriptFormatTest {
     @Test
     void aBlockGetsThePanesBlockGapAndAHeadingItsHeadingGap() {
         RenderContext spaced = new RenderContext(_ -> "10:00", MessageRenderer::markdown, () -> null, List::of,
-                java.time.ZoneId::systemDefault, java.util.function.UnaryOperator::identity, () -> 8, () -> 20);
+                java.time.ZoneId::systemDefault, java.util.function.UnaryOperator::identity, () -> 8, () -> 20, () -> null);
         ChatMessage message = new ChatMessage("alice", "Intro\n\n## Heading\n\nText", Instant.parse("2026-09-22T10:00:00Z"), INCOMING);
 
         assertThat(new BodyFormat(spaced).paragraphs(message, false))

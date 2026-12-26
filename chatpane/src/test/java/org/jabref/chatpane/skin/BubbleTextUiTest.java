@@ -10,6 +10,9 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
@@ -18,6 +21,7 @@ import javafx.scene.paint.Paint;
 import javafx.scene.shape.Path;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /// clickable. Order of the three messages: short incoming, long incoming, outgoing.
 // [utest->dsn~bubble-text~2]
 // [utest->dsn~message-links~1]
+// [utest->dsn~link-menu~1]
 @FxTestApplication(BubbleTextUiTest.TestApp.class)
 class BubbleTextUiTest {
 
@@ -150,6 +155,46 @@ class BubbleTextUiTest {
                 return null;
             });
         }
+    }
+
+    @Test
+    void theContextMenuOnALinkStartsWithTheApplicationsEntries() throws Exception {
+        onFx(() -> {
+            pane.setLinkMenuItems(target -> List.of(new MenuItem("Copy " + target)));
+            return null;
+        });
+        settle(pane);
+        try {
+            assertThat(menuOn("link")).containsExactly("Copy https://example.org", null, "Copy", "Select All");
+            assertThat(menuOn("bold")).containsExactly("Copy", "Select All");
+        } finally {
+            onFx(() -> {
+                pane.setLinkMenuItems(null);
+                return null;
+            });
+        }
+        assertThat(menuOn("link")).as("without entries").containsExactly("Copy", "Select All");
+    }
+
+    /// The texts of the context menu a right-click on `content` in the first message opens; `null`
+    /// for a separator.
+    private static List<String> menuOn(String content) throws Exception {
+        return onFx(() -> {
+            BubbleText first = bodies().getFirst();
+            Text text = shownText(first, content);
+            Bounds bounds = text.localToScreen(text.getBoundsInLocal());
+            Point2D local = first.screenToLocal(bounds.getCenterX(), bounds.getCenterY());
+            first.fireEvent(new ContextMenuEvent(ContextMenuEvent.CONTEXT_MENU_REQUESTED, local.getX(), local.getY(),
+                    bounds.getCenterX(), bounds.getCenterY(), false, null));
+            List<String> texts = new ArrayList<>();
+            for (Window window : List.copyOf(Window.getWindows())) {
+                if (window instanceof ContextMenu menu) {
+                    menu.getItems().forEach(item -> texts.add(item.getText()));
+                    menu.hide();
+                }
+            }
+            return texts;
+        });
     }
 
     /// The shown `Text` holding exactly `content`. By text, not by style class: the area resolves

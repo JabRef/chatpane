@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 import javafx.beans.Observable;
@@ -32,6 +33,7 @@ import javafx.css.StyleableDoubleProperty;
 import javafx.css.StyleableObjectProperty;
 import javafx.css.StyleableProperty;
 import javafx.scene.control.Control;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Skin;
 
 import org.jspecify.annotations.Nullable;
@@ -108,6 +110,9 @@ public class ChatPane extends Control {
             new SimpleObjectProperty<>(this, "messageRenderer", MessageRenderer.plainText());
 
     private final ObjectProperty<@Nullable Consumer<String>> linkHandler = new SimpleObjectProperty<>(this, "linkHandler");
+
+    private final ObjectProperty<@Nullable Function<String, List<MenuItem>>> linkMenuItems =
+            new SimpleObjectProperty<>(this, "linkMenuItems");
 
     private final StringProperty findQuery = new SimpleStringProperty(this, "findQuery", "");
 
@@ -254,6 +259,23 @@ public class ChatPane extends Control {
 
     public final void setLinkHandler(@Nullable Consumer<String> handler) {
         linkHandler.set(handler);
+    }
+
+    /// The entries the context menu starts with when it is opened on a link, in every layout —
+    /// *Copy link*, … Called with the link's target ([TextSpan#link()]) each time such a menu
+    /// opens, so the entries can depend on the target; return new items every time, and an empty
+    /// list for none. `null` (the default) adds nothing. The texts are the application's own.
+    // [impl->dsn~link-menu~1]
+    public final ObjectProperty<@Nullable Function<String, List<MenuItem>>> linkMenuItemsProperty() {
+        return linkMenuItems;
+    }
+
+    public final @Nullable Function<String, List<MenuItem>> getLinkMenuItems() {
+        return linkMenuItems.get();
+    }
+
+    public final void setLinkMenuItems(@Nullable Function<String, List<MenuItem>> items) {
+        linkMenuItems.set(items);
     }
 
     /// The text to find in the messages: every occurrence — literal, ignoring case — becomes a

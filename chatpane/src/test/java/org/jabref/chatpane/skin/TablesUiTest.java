@@ -5,14 +5,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.application.Application;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.input.Clipboard;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import jfx.incubator.scene.control.richtext.RichTextArea;
 
@@ -128,6 +133,26 @@ class TablesUiTest {
             return null;
         });
         assertThat(OPENED).containsExactly("https://example.org");
+    }
+
+    // [utest->dsn~link-menu~1]
+    @Test
+    void aLinkInACellHasTheApplicationsMenuEntries() throws Exception {
+        show(MessageLayout.MODERN);
+        List<String> texts = onFx(() -> {
+            pane.setLinkMenuItems(target -> List.of(new MenuItem("Copy " + target)));
+            Text link = text(tables().getFirst(), "link");
+            Point2D screen = link.localToScreen(1, 1);
+            link.fireEvent(new ContextMenuEvent(ContextMenuEvent.CONTEXT_MENU_REQUESTED, 1, 1,
+                    screen.getX(), screen.getY(), false, null));
+            pane.setLinkMenuItems(null);
+            ContextMenu menu = Window.getWindows().stream().filter(ContextMenu.class::isInstance)
+                    .map(ContextMenu.class::cast).findFirst().orElseThrow();
+            List<String> shown = menu.getItems().stream().map(item -> String.valueOf(item.getText())).toList();
+            menu.hide();
+            return shown;
+        });
+        assertThat(texts).startsWith("Copy https://example.org", "null", "Copy", "Select All");
     }
 
     @Test
